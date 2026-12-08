@@ -31,3 +31,11 @@ Un messaggio rosso dice quale passo è fallito e perché:
 - *Recupero strumenti fallito*: la stretta di mano è riuscita ma l'elenco no. Le informazioni del server restano a schermo.
 
 Un server che chiede autenticazione e non la riceve, o riceve un valore sbagliato, si presenta come uno di questi due errori, con il messaggio che il server ha restituito.
+
+Per sicurezza le richieste partono dal server solo a certe condizioni, e il messaggio lo dice (in inglese):
+
+- la prova è riservata agli *amministratori*: per gli altri utenti fallisce con *The MCP proxy is for administrators only.*;
+- verso indirizzi pubblici di internet si può provare qualunque endpoint;
+- verso questo computer o la rete locale (`localhost`, `127.0.0.1`, `192.168.…`, `10.…`) si possono provare solo endpoint MCP di Camila, cioè indirizzi che finiscono in `/cf_api.php?mcp=1` o `/cf_api.php/mcp`, come quello già compilato. Per altri server locali un amministratore di sistema deve elencarne il nome in `CAMILA_MCP_PROXY_ALLOWED_HOSTS`;
+- gli indirizzi riservati, come `169.254.169.254`, non si raggiungono mai;
+- una risposta più grande di 2 MB viene scartata.

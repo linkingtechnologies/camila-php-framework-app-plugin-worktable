@@ -21,7 +21,7 @@ CAMILA WorkTable administrator / developer.
 
 ## Preconditions
 
-- User is logged into CAMILA WorkTable with access to the worktable plugin
+- User is logged into CAMILA WorkTable with access to the worktable plugin, as an **administrator** (the backend proxy refuses other users)
 - User has the URL of an MCP endpoint to test (their own server, or a third party one)
 
 ## Postconditions — Success
@@ -60,5 +60,9 @@ CAMILA WorkTable administrator / developer.
 - **2c.** The endpoint returns a JSON-RPC error for `initialize` → inline error showing the JSON-RPC code/message, no server info or tools are shown.
 - **2d.** The endpoint returns a JSON-RPC error for `tools/list` → inline error showing the JSON-RPC code/message; server info from the successful `initialize` step is still shown.
 - **2e.** The endpoint requires authentication and none was supplied, or the supplied value is rejected → surfaces as a normal JSON-RPC / HTTP error from step 2c or 2d (the tool does not special-case auth failures beyond showing the returned message).
+- **2g.** The user is not an administrator → the proxy answers 403 `admin_required`; inline error *The MCP proxy is for administrators only.*
+- **2h.** The URL's host is a local or private address and the URL is not a Camila MCP endpoint (path ending in `/cf_api.php` with query empty or `mcp=1`, or `/cf_api.php/mcp`) nor a host listed in `CAMILA_MCP_PROXY_ALLOWED_HOSTS`; or it resolves to a link-local/reserved address; or it is a numeric host in a non-standard form (`2130706433`, `0x7f.1`, `127.1`) → 400, inline error naming the reason. No request leaves the server.
+- **2i.** The Authorization value contains a line break → 400 `invalid_header`, inline error.
+- **2j.** The response exceeds 2 MB → 502 `response_too_large`, inline error.
 - **2f.** The endpoint's `tools/list` returns zero tools → server info is shown, tool list area shows an explicit empty state (not blank).
 - **3a.** User edits the URL or Authorization header after a successful or failed connect → all prior results (server info, tools, error) are cleared immediately; nothing is shown until the next "Connect" click.

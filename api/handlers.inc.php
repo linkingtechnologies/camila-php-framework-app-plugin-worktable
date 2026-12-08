@@ -9,11 +9,14 @@
  * GET /status                                                        [PRIVATE]
  *   Simple liveness check. Returns: {status: "ok"}
  *
- * POST /mcp-proxy                                                    [PRIVATE]
- *   Forwards a single JSON-RPC 2.0 message to an arbitrary MCP Streamable HTTP
- *   endpoint, avoiding browser CORS restrictions. Used by the MCP Checker SPA.
+ * POST /mcp-proxy                                              [PRIVATE/ADMIN]
+ *   Forwards a single JSON-RPC 2.0 message to an MCP Streamable HTTP endpoint,
+ *   avoiding browser CORS restrictions. Used by the MCP Checker SPA.
  *   Body: { url, authHeader?, sessionId?, payload }
  *   Returns: { httpStatus, sessionId, body, raw }
+ *   Destinations are restricted (SSRF guard, see wt_mcp_proxy_target()): public
+ *   addresses; loopback/private ones only for a Camila MCP URL or a host listed
+ *   in CAMILA_MCP_PROXY_ALLOWED_HOSTS; link-local and reserved ones never.
  *
  * GET /vardir                                                  [PRIVATE/ADMIN]
  *   Reports the state of CAMILA_VAR_ROOTDIR and the preflight checks for
@@ -83,6 +86,103 @@ if (!function_exists('wt_is_admin')) {
         return isset($_CAMILA['adm_user_group'])
             && defined('CAMILA_ADM_USER_GROUP')
             && $_CAMILA['adm_user_group'] === CAMILA_ADM_USER_GROUP;
+    }
+}
+
+/**
+ * Classifies an IP address for the MCP proxy: 'public', 'loopback', 'private'
+ * or 'blocked' (link-local, which includes cloud metadata at 169.254.169.254,
+ * and every other reserved or unspecified range).
+ */
+if (!function_exists('wt_ip_class')) {
+    function wt_ip_class(string $ip): string {
+        // An IPv4-mapped IPv6 address reaches the IPv4 it carries.
+        if (preg_match('/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i', $ip, $m)) $ip = $m[1];
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) return 'blocked';
+        $v4 = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false;
+        $bin = inet_pton($ip);
+        if ($v4) {
+            $n = unpack('N', $bin)[1];
+            if (($n & 0xFF000000) === 0x7F000000) return 'loopback';   // 127/8
+            if (($n & 0xFFFF0000) === 0xA9FE0000) return 'blocked';    // 169.254/16
+            if (($n & 0xFFC00000) === 0x64400000) return 'private';    // 100.64/10 (CGNAT)
+        } else {
+            if ($ip === '::1' || $bin === inet_pton('::1')) return 'loopback';
+            if ((ord($bin[0]) === 0xFE) && ((ord($bin[1]) & 0xC0) === 0x80)) return 'blocked'; // fe80::/10
+        }
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE)) return 'blocked';
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE)) return 'private';
+        return 'public';
+    }
+}
+
+/**
+ * Checks a target URL for the MCP proxy and resolves it.
+ *
+ * Returns ['host', 'port', 'ip', 'literal'] or ['error' => code, 'message' => text].
+ * Every address the name resolves to is checked, and the caller pins the
+ * connection to the checked address (CURLOPT_RESOLVE), so a DNS answer that
+ * changes between check and connect cannot redirect the request.
+ *
+ * Loopback and private addresses are allowed only for a Camila MCP URL
+ * (path ending in /cf_api.php or /cf_api.php/mcp, query empty or "mcp=1"),
+ * which is what the checker is for on a field laptop, or for a host listed in
+ * CAMILA_MCP_PROXY_ALLOWED_HOSTS (comma separated). Link-local and reserved
+ * addresses are never allowed.
+ */
+if (!function_exists('wt_mcp_proxy_target')) {
+    function wt_mcp_proxy_target(string $url): array {
+        $bad = ['error' => 'invalid_url', 'message' => 'The URL must be http:// or https:// with a host name or an IP address.'];
+        $p = parse_url($url);
+        if (!is_array($p) || !in_array(strtolower($p['scheme'] ?? ''), ['http', 'https'], true)
+            || empty($p['host']) || isset($p['user']) || isset($p['pass']) || isset($p['fragment'])) {
+            return $bad;
+        }
+        $scheme = strtolower($p['scheme']);
+        $host   = strtolower(trim($p['host'], '[]'));
+        $port   = isset($p['port']) ? (int) $p['port'] : ($scheme === 'https' ? 443 : 80);
+        $literal = filter_var($host, FILTER_VALIDATE_IP) !== false;
+        // A name whose last label is numeric is not a host name but an IP in a
+        // form curl may still accept (2130706433, 0x7f.1, 127.1): refuse it.
+        if (!$literal && (!preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/', $host)
+            || preg_match('/(^|\.)(0x[0-9a-f]*|[0-9]+)$/', $host))) {
+            return $bad;
+        }
+
+        if ($literal) {
+            $ips = [$host];
+        } else {
+            $ips = gethostbynamel($host) ?: [];
+            foreach (@dns_get_record($host, DNS_AAAA) ?: [] as $r) {
+                if (!empty($r['ipv6'])) $ips[] = $r['ipv6'];
+            }
+            $ips = array_values(array_unique($ips));
+            if (!$ips) {
+                return ['error' => 'dns_failed', 'message' => 'Cannot resolve ' . $host . '.'];
+            }
+        }
+
+        $classes = array_map('wt_ip_class', $ips);
+        if (in_array('blocked', $classes, true)) {
+            return ['error' => 'destination_not_allowed',
+                    'message' => $host . ' resolves to a link-local or reserved address: not reachable through the proxy.'];
+        }
+        if (array_diff($classes, ['public'])) {
+            $listed = false;
+            if (defined('CAMILA_MCP_PROXY_ALLOWED_HOSTS')) {
+                foreach (explode(',', (string) CAMILA_MCP_PROXY_ALLOWED_HOSTS) as $h) {
+                    if (strtolower(trim($h)) === $host) $listed = true;
+                }
+            }
+            $camilaMcp = preg_match('#/cf_api\.php(/mcp)?$#', $p['path'] ?? '')
+                && (!isset($p['query']) || $p['query'] === 'mcp=1');
+            if (!$listed && !$camilaMcp) {
+                return ['error' => 'destination_not_allowed',
+                        'message' => $host . ' is a local or private address. Only a Camila MCP endpoint (…/cf_api.php?mcp=1 or …/cf_api.php/mcp) '
+                                   . 'or a host listed in CAMILA_MCP_PROXY_ALLOWED_HOSTS can be reached there.'];
+            }
+        }
+        return ['host' => $host, 'port' => $port, 'ip' => $ips[0], 'literal' => $literal];
     }
 }
 
@@ -275,6 +375,12 @@ return [
 
     // POST /worktable/mcp-proxy
     'POST /mcp-proxy' => function ($params, $body, $segments) {
+        // The proxy makes the server send requests: a developer tool, and an
+        // SSRF primitive in the wrong hands. Administrators only.
+        if (!wt_is_admin()) {
+            return ['__status' => 403, 'error' => 'admin_required', 'message' => 'The MCP proxy is for administrators only.'];
+        }
+
         $input      = is_array($body) ? $body : [];
         $targetUrl  = is_string($input['url'] ?? null) ? trim($input['url']) : '';
         $authHeader = is_string($input['authHeader'] ?? null) ? trim($input['authHeader']) : '';
@@ -287,6 +393,15 @@ return [
         if ($payload === null) {
             return ['__status' => 400, 'error' => 'missing_payload'];
         }
+        // A line break in a header value would add headers of the caller's choice.
+        if (preg_match('/[\r\n\0]/', $authHeader . $sessionId)) {
+            return ['__status' => 400, 'error' => 'invalid_header', 'message' => 'Header values cannot contain line breaks.'];
+        }
+
+        $target = wt_mcp_proxy_target($targetUrl);
+        if (isset($target['error'])) {
+            return ['__status' => 400, 'error' => $target['error'], 'message' => $target['message']];
+        }
 
         $headers = [
             'Content-Type: application/json',
@@ -295,31 +410,58 @@ return [
         if ($authHeader !== '') $headers[] = 'Authorization: ' . $authHeader;
         if ($sessionId  !== '') $headers[] = 'Mcp-Session-Id: ' . $sessionId;
 
+        $maxBody    = 2 * 1024 * 1024;
+        $rawHeaders = '';
+        $rawBody    = '';
+        $tooBig     = false;
+
         $ch = curl_init($targetUrl);
-        curl_setopt_array($ch, [
+        $opts = [
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => json_encode($payload),
             CURLOPT_HTTPHEADER     => $headers,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HEADER         => true,
             CURLOPT_TIMEOUT        => 15,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_FOLLOWLOCATION => false,
-        ]);
-        $raw = curl_exec($ch);
+            CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            // No proxy from the environment: it would resolve the name itself
+            // and bypass the address check below.
+            CURLOPT_PROXY          => '',
+            // Keep only the last header block (a 100 Continue comes first).
+            CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$rawHeaders) {
+                if (stripos($line, 'HTTP/') === 0) $rawHeaders = '';
+                $rawHeaders .= $line;
+                return strlen($line);
+            },
+            CURLOPT_WRITEFUNCTION  => function ($ch, $chunk) use (&$rawBody, &$tooBig, $maxBody) {
+                if (strlen($rawBody) + strlen($chunk) > $maxBody) {
+                    $tooBig = true;
+                    return 0;
+                }
+                $rawBody .= $chunk;
+                return strlen($chunk);
+            },
+        ];
+        // Connect to the address that was checked, not to a fresh DNS answer.
+        if (!$target['literal']) {
+            $pin = strpos($target['ip'], ':') !== false ? '[' . $target['ip'] . ']' : $target['ip'];
+            $opts[CURLOPT_RESOLVE] = [$target['host'] . ':' . $target['port'] . ':' . $pin];
+        }
+        curl_setopt_array($ch, $opts);
+        $ok = curl_exec($ch);
 
-        if ($raw === false) {
+        if ($tooBig) {
+            curl_close($ch);
+            return ['__status' => 502, 'error' => 'response_too_large', 'message' => 'The response exceeds 2 MB.'];
+        }
+        if ($ok === false) {
             $curlError = curl_error($ch);
             curl_close($ch);
             return ['__status' => 502, 'error' => 'proxy_request_failed', 'message' => $curlError];
         }
 
-        $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
         $httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-
-        $rawHeaders = substr($raw, 0, $headerSize);
-        $rawBody    = substr($raw, $headerSize);
 
         $respSessionId = '';
         if (preg_match('/^Mcp-Session-Id:\s*(.+)$/mi', $rawHeaders, $m)) {

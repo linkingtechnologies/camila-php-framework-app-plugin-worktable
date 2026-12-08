@@ -31,3 +31,11 @@ A red message says which step failed and why:
 - *Listing tools failed*: the handshake worked but the list did not. The server information stays on screen.
 
 A server that needs authentication and receives none, or receives a wrong value, shows up as one of these two errors with the message the server returned.
+
+For safety the server sends requests only under some conditions, and the message says which one failed:
+
+- testing is for *administrators* only: for other users it fails with *The MCP proxy is for administrators only.*;
+- any endpoint on a public internet address can be tested;
+- on this computer or the local network (`localhost`, `127.0.0.1`, `192.168.…`, `10.…`) only Camila MCP endpoints can be tested, that is addresses ending in `/cf_api.php?mcp=1` or `/cf_api.php/mcp`, like the pre-filled one. For other local servers a system administrator has to list the host name in `CAMILA_MCP_PROXY_ALLOWED_HOSTS`;
+- reserved addresses such as `169.254.169.254` are never reached;
+- a response larger than 2 MB is discarded.
