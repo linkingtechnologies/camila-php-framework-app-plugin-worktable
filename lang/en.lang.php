@@ -182,6 +182,28 @@ importWizard.error.admin = This page is for administrators only.
 importWizard.error.load = Could not load the data.
 importWizard.error.unknown = Unknown error
 
+// --- backup ---
+backup.intro = Download the data sheets as Excel files.
+backup.empty = No data sheets available.
+backup.col.sheet = Data sheet
+backup.col.records = Records
+backup.col.status = Status
+backup.records = %s records
+backup.done = Downloaded
+backup.btn.download = Download selected
+backup.btn.retry = Retry
+backup.btn.signout = Sign out and in again
+backup.app.title = Whole application
+backup.btn.application = Data and configuration (.zip)
+backup.app.help = One CSV file for each table, users included, and the templates folder. Attachments are not included.
+backup.btn.database = SQLite database file
+backup.database.help = A consistent copy of the whole database.
+backup.privacy = These files contain personal data: keep them where only authorised people can read them.
+backup.error.session = The session is no longer valid. Sign out and in again.
+backup.error.load = Could not load the data.
+backup.error.export = Not downloaded
+backup.error.unknown = Unknown error
+
 // --- tab bar (conf/menu.xml <lic_title>): the only keys of this file merged into the shared dictionary ---
 menu.worktable.home = Home
 menu.worktable.explorer = Worktable Explorer
@@ -189,5 +211,6 @@ menu.worktable.endpoints = Endpoints
 menu.worktable.mcp-checker = MCP Checker
 menu.worktable.tools = Tools
 menu.worktable.import-wizard = Import examples
+menu.worktable.backup = Backup
 menu.worktable.config = Configuration
 menu.worktable.help = Help

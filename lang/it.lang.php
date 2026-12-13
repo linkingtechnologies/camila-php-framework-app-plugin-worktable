@@ -182,6 +182,28 @@ importWizard.error.admin = Questa pagina è riservata agli amministratori.
 importWizard.error.load = Impossibile caricare i dati.
 importWizard.error.unknown = Errore sconosciuto
 
+// --- backup ---
+backup.intro = Scarica le schede dati come file Excel.
+backup.empty = Nessuna scheda dati disponibile.
+backup.col.sheet = Scheda dati
+backup.col.records = Record
+backup.col.status = Stato
+backup.records = %s record
+backup.done = Scaricata
+backup.btn.download = Scarica selezionate
+backup.btn.retry = Riprova
+backup.btn.signout = Esci e rientra
+backup.app.title = Intera applicazione
+backup.btn.application = Dati e configurazioni (.zip)
+backup.app.help = Un file CSV per ogni tabella, utenti compresi, e la cartella templates. Gli allegati non sono inclusi.
+backup.btn.database = File del database SQLite
+backup.database.help = Una copia coerente di tutto il database.
+backup.privacy = Questi file contengono dati personali: conservali dove possono leggerli solo le persone autorizzate.
+backup.error.session = La sessione non è più valida. Esci e rientra.
+backup.error.load = Impossibile caricare i dati.
+backup.error.export = Non scaricata
+backup.error.unknown = Errore sconosciuto
+
 // --- barra dei tab (conf/menu.xml <lic_title>): le sole chiavi di questo file unite al dizionario condiviso ---
 menu.worktable.home = Home
 menu.worktable.explorer = Worktable Explorer
@@ -189,5 +211,6 @@ menu.worktable.endpoints = Endpoints
 menu.worktable.mcp-checker = MCP Checker
 menu.worktable.tools = Strumenti
 menu.worktable.import-wizard = Importa esempi
+menu.worktable.backup = Backup
 menu.worktable.config = Configurazione
 menu.worktable.help = Aiuto

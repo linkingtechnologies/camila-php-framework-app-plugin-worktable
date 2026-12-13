@@ -12,6 +12,7 @@ Each tab of the plugin is a page with its own guide:
 - [MCP Checker](guide:mcp-checker): test an MCP server and list its tools;
 - [Tools](guide:tools): download the Python helper scripts;
 - [Import examples](guide:import-wizard): fill the data sheets with example data;
+- [Backup](guide:backup): download a copy of the data sheets and of the application;
 - [Configuration](guide:config): rename the data directory to an unguessable name.
 
 The last tab, *Help*, opens this manual.

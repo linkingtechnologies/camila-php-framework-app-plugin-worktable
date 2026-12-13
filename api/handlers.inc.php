@@ -402,6 +402,93 @@ if (!function_exists('wt_import_examples')) {
     }
 }
 
+/**
+ * Sends a file built for this request, deletes it and ends the request.
+ * The shutdown function removes it also when the download is interrupted.
+ */
+if (!function_exists('wt_send_temp_file')) {
+    function wt_send_temp_file(string $path, string $name, string $type): void {
+        header('Content-Type: ' . $type);
+        header('Content-Disposition: attachment; filename="' . $name . '"');
+        header('Content-Length: ' . filesize($path));
+        header('Cache-Control: no-store');
+        header('X-Content-Type-Options: nosniff');
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        readfile($path);
+        exit;
+    }
+
+    /** A file in the system temporary folder, outside the web root, removed when the request ends. */
+    function wt_temp_file(): string {
+        $path = tempnam(sys_get_temp_dir(), 'wtbk');
+        register_shutdown_function(function () use ($path) {
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        });
+        return $path;
+    }
+
+    function wt_backup_name(string $extension): string {
+        $prefix = preg_replace('/[^A-Za-z0-9_-]/', '', rtrim(CAMILA_APPLICATION_PREFIX, '_'));
+        return 'backup_' . $prefix . '_' . date('Ymd_His') . '.' . $extension;
+    }
+
+    /** One CSV per table of the application (users included) and the templates folder. */
+    function wt_backup_application(string $zipPath): void {
+        global $_CAMILA;
+        $db = $_CAMILA['db'];
+        $zip = new ZipArchive();
+        if ($zip->open($zipPath, ZipArchive::OVERWRITE) !== true) {
+            throw new RuntimeException('The archive cannot be created');
+        }
+        $mode = $db->SetFetchMode(ADODB_FETCH_NUM);
+        foreach ($db->MetaTables('TABLES') as $table) {
+            if (!str_starts_with($table, CAMILA_APPLICATION_PREFIX)) continue;
+            $rs = $db->Execute('SELECT * FROM ' . $table);
+            if ($rs === false) {
+                throw new RuntimeException("Table $table cannot be read");
+            }
+            $csv = fopen('php://temp', 'w+');
+            $header = [];
+            for ($i = 0; $i < $rs->FieldCount(); $i++) {
+                $header[] = $rs->FetchField($i)->name;
+            }
+            fputcsv($csv, $header, ',', '"', '\\');
+            while (!$rs->EOF) {
+                fputcsv($csv, $rs->fields, ',', '"', '\\');
+                $rs->MoveNext();
+            }
+            rewind($csv);
+            $zip->addFromString($table . '.csv', stream_get_contents($csv));
+            fclose($csv);
+        }
+        $db->SetFetchMode($mode);
+
+        $templates = defined('CAMILA_TMPL_DIR') ? realpath(CAMILA_TMPL_DIR) : false;
+        if ($templates !== false && is_dir($templates)) {
+            $files = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($templates, FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                if ($file->isFile()) {
+                    $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($templates) + 1));
+                    $zip->addFile($file->getPathname(), 'templates/' . $relative);
+                }
+            }
+        }
+        if (!$zip->close()) {
+            throw new RuntimeException('The archive cannot be written');
+        }
+    }
+
+    function wt_is_sqlite(): bool {
+        global $_CAMILA;
+        return in_array($_CAMILA['db']->databaseType, ['sqlite3', 'sqlite'], true);
+    }
+}
+
 return [
 
     // GET /worktable/status
@@ -718,6 +805,46 @@ return [
             return ['__status' => 403, 'error' => 'admin_required', 'message' => 'Importing is for administrators only.'];
         }
         return ['byTable' => wt_import_examples() ?: new \stdClass()];
+    },
+
+    // Backup page. The whole application holds password hashes and tokens:
+    // administrators only. The data sheets are downloaded from their own pages.
+    'GET /backup/info' => function ($params, $body, $segments) {
+        if (!wt_is_admin()) {
+            return ['__status' => 403, 'error' => 'admin_required', 'message' => 'Application backups are for administrators only.'];
+        }
+        return ['sqlite' => wt_is_sqlite()];
+    },
+
+    'GET /backup/application' => function ($params, $body, $segments) {
+        if (!wt_is_admin()) {
+            return ['__status' => 403, 'error' => 'admin_required', 'message' => 'Application backups are for administrators only.'];
+        }
+        $zip = wt_temp_file();
+        try {
+            wt_backup_application($zip);
+        } catch (Throwable $e) {
+            return ['__status' => 500, 'error' => 'backup_failed', 'message' => $e->getMessage()];
+        }
+        wt_send_temp_file($zip, wt_backup_name('zip'), 'application/zip');
+    },
+
+    'GET /backup/database' => function ($params, $body, $segments) {
+        global $_CAMILA;
+        if (!wt_is_admin()) {
+            return ['__status' => 403, 'error' => 'admin_required', 'message' => 'Application backups are for administrators only.'];
+        }
+        if (!wt_is_sqlite()) {
+            return ['__status' => 404, 'error' => 'not_sqlite', 'message' => 'This application does not use SQLite.'];
+        }
+        // VACUUM INTO gives a consistent copy also while others are writing;
+        // it wants a file that is not there yet.
+        $copy = wt_temp_file();
+        unlink($copy);
+        if ($_CAMILA['db']->Execute('VACUUM INTO ' . $_CAMILA['db']->qstr($copy)) === false) {
+            return ['__status' => 500, 'error' => 'backup_failed', 'message' => $_CAMILA['db']->ErrorMsg()];
+        }
+        wt_send_temp_file($copy, wt_backup_name('db'), 'application/octet-stream');
     },
 
     'GET /tools' => function ($params, $body, $segments) {

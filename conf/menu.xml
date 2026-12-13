@@ -37,6 +37,12 @@
   <url>?dashboard=import-wizard</url>
  </tab>
  <tab>
+  <id>backup</id>
+  <title>Backup</title>
+  <lic_title>menu.worktable.backup</lic_title>
+  <url>?dashboard=backup</url>
+ </tab>
+ <tab>
   <id>config</id>
   <title>Configuration</title>
   <lic_title>menu.worktable.config</lic_title>
