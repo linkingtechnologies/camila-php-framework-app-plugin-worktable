@@ -21,7 +21,7 @@ None.
 
 ## Payload
 
-No network calls. `window.APP_CONFIG` is injected (baseUrl / apiKeyHeader*) following this plugin's manual mount pattern, but unused by this view — kept for consistency with the other dashboards and in case this page grows beyond a static welcome message.
+No network calls. `window.APP_CONFIG` is injected (baseUrl / apiKeyHeader*) by `mountMiniApp()`, but unused by this view — kept for consistency with the other dashboards and in case this page grows beyond a static welcome message.
 
 ## Classification logic
 

@@ -297,7 +297,7 @@ Opzioni di configurazione: `options.tablesPath` (default `"/tables"`), `options.
 - **Canvas output crop**: sempre 350×450px JPEG — corrisponde a ~100px/cm a 3.5×4.5cm (fototessera standard italiana).
 - **Selezione fotocamera**: se `cameraDevices.length > 1`, il `<select>` nel modal mostra i label dei dispositivi (o "Fotocamera N" se il label è vuoto — browser richiedono il permesso prima di esporre i label).
 - **`listAttachments()` silente**: se fallisce, `attachmentMap` resta vuota. Nessun errore mostrato.
-- **Cache busting — vista interna**: `VERSION = window.APP_CONFIG?.version || Date.now()`, usata per l'import dinamico di `views/worktable-explorer/index.js`. `APP_CONFIG.version` non è impostato da questo mount (né lo era nella sorgente), quindi ricade sempre su `Date.now()` — la vista interna non viene mai servita dalla cache del browser.
-- **Cache busting — script principale**: a differenza della vista interna, il tag `<script type="module" src="./plugins/worktable/app-worktable-explorer.js?v=...">` usa `filemtime()` calcolato in `dashboard-worktable-explorer.inc.php` (stesso pattern di MCP Checker e Home in questo plugin), non `Date.now()`.
+- **Cache busting — vista interna**: `VERSION = window.APP_CONFIG?.version || Date.now()`, usata per l'import dinamico di `views/worktable-explorer/index.js`. `APP_CONFIG.version` è impostato da `mountMiniApp()` e cambia solo quando cambiano i file del plugin, quindi la vista interna resta in cache finché resta uguale.
+- **Cache busting — script principale**: `mountMiniApp()` accoda la stessa versione al tag `<script type="module">` e al link di `app.css`.
 - **Paginazione doppia**: `renderPagination()` sopra e sotto `renderTable()`.
 - **Eliminazione ottimistica**: `remove` → splice in-place + `total--`, senza reload.

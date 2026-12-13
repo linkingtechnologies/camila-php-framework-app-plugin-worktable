@@ -26,10 +26,9 @@ app.css                         shared SPA styles (.spa-title-box, kiosk table s
 conf/menu.xml                   tab bar — declares the dashboards and their order
 conf/repo.json                  GitHub repo metadata (upstream: camila-php-framework-app-plugin-worktable)
 dashboards.inc.php              tab dispatch — delegates to camila core
-dashboard-<id>.inc.php          one manual mount per SPA (dashboard-help.inc.php: a PHP page, no SPA)
+dashboard-<id>.inc.php          one mount per SPA (dashboard-help.inc.php: a PHP page, no SPA)
 app-<name>.js                   one thin entry point per SPA: a shell around app-boot.js
 app-boot.js                     shared bootstrap: mountSpa() (copy of the segreteria-campo one)
-app-version.inc.php             cache-busting version the dashboards pass as APP_CONFIG.version
 views/<spa>/index.js            the view of every SPA
 views/<spa>/guide.<lang>.md     the user guide of that page, one per language
 views/shared/guide.js           Markdown parser, "?" panel and manual page
@@ -354,29 +353,23 @@ Avoid fixed widths unless needed for compact action columns.
 
 ## Module loading and cache busting
 
-There are two independent cache-busting layers. Preserve both.
+There are two cache-busting layers. Preserve both.
 
-**1. Boot script and stylesheet (PHP side).** Each mount appends the file's own `filemtime()` to both its `<script type="module">` tag and its `app.css` link, so a deployed change is picked up but an unchanged file still caches. Both matter: a stylesheet linked without a version stays cached across edits, which is easy to miss because the JS keeps updating and the CSS silently does not.
+**1. Boot script and stylesheet (PHP side).** `mountMiniApp()` appends the plugin's version token to the `<script type="module">` tag and to the `app.css` link. A stylesheet linked without a version stays cached across edits, which is easy to miss because the JS keeps updating and the CSS silently does not.
 
-```php
-$ver    = @filemtime(__DIR__ . '/app-<name>.js');
-$suffix = $ver ? ('?v=' . $ver) : '';
-$_CAMILA['page']->camila_add_js('<script type="module" src="./plugins/worktable/app-<name>.js' . $suffix . '"></script>');
-```
-
-**2. Dynamically imported view modules (JS side).** SPA view modules may be dynamically imported, with the version appended to the URL:
+**2. Dynamically imported view modules (JS side).** View modules are imported with the same token in the URL:
 
 ```js
 import(`./views/my-module/index.js?v=${VERSION}`)
 ```
 
-`VERSION` must come from `window.APP_CONFIG?.version` with `Date.now()` as fallback:
+`VERSION` comes from `window.APP_CONFIG?.version` with `Date.now()` as fallback:
 
 ```js
 const VERSION = window.APP_CONFIG?.version || Date.now();
 ```
 
-No mount in this plugin sets `APP_CONFIG.version`, so `VERSION` is always `Date.now()` today: dynamically imported view modules are never served from cache. That is intentional and cheap (one extra request per page load); do not "optimize" it without a spec change.
+The token changes whenever a `js`, `mjs`, `css`, `json` or `md` file of the plugin is added, removed or modified, so unchanged files come from the browser cache.
 
 Define `VERSION` only in entry points that actually perform a dynamic import. `app-home.js`, `app-endpoints.js` and `app-mcp-checker.js` are single-file SPAs and correctly have no `VERSION`.
 
@@ -399,9 +392,9 @@ import(`./app-boot.js?v=${VERSION}`).then(({ mountSpa }) =>
 
 `mountSpa()` finds `#app`, checks that `WorkTableClient` is there, builds the client, imports `views/<view>/index.js` with the version in the query string, renders what the view returns, and shows an error box if anything fails — a yellow "session no longer valid" box (with a sign-out button) for API codes 1011/1012, a red one otherwise. It also offers the guide "?" button of that page (see "Guides and manual"). Its texts are English and Italian, chosen by `APP_CONFIG.lang`.
 
-Why the import is dynamic and versioned: the mount emits the entry point's `<script>` with `?v=<filemtime>`, but a static `import` inside it would not carry that query, so the browser would keep the imported file in its cache for good. The same applies to everything a view imports from `views/shared/`.
+Why the import is dynamic and versioned: the mount emits the entry point's `<script>` with `?v=<version>`, but a static `import` inside it would not carry that query, so the browser would keep the imported file in its cache for good. The same applies to everything a view imports from `views/shared/`.
 
-The dashboard passes `lang` (the page language) and `version` (newest mtime of the scripts, `wt_app_version()` in `app-version.inc.php`) in `APP_CONFIG`.
+The mount passes `lang` (the page language) and `version` in `APP_CONFIG`.
 
 An entry point must:
 
@@ -442,7 +435,7 @@ Wizard SPAs must guard each step transition: if required preceding state is miss
 
 # PHP Mount Files
 
-Each SPA is mounted by exactly one file: `dashboard-<id>.inc.php` at the plugin root. There is no separate `<name>.inc.php` in this plugin — the whole manual mount lives in the dashboard file.
+Each SPA is mounted by exactly one file: `dashboard-<id>.inc.php` at the plugin root. There is no separate `<name>.inc.php` in this plugin — the mount call lives in the dashboard file.
 
 Adding a SPA therefore means four files: a `<tab>` in `conf/menu.xml`, `dashboard-<id>.inc.php`, `app-<name>.js`, and `specs/<spa>/`.
 
@@ -484,71 +477,36 @@ Consequences for SPA code:
 
 `<id>` must equal the `dashboard-<id>.inc.php` suffix, and `<url>` must be the bare `?dashboard=<id>` form — the dispatcher rewrites it when another plugin borrows this menu.
 
-## Manual mount pattern
+## Mount pattern
 
-`CamilaUserInterface::mountMiniApp($pluginName, $bootScript, $cssFilePath)` is the framework shortcut: it injects `worktable-client.js`, a fixed `APP_CONFIG` (`baseUrl` / `apiKeyHeaderName` / `apiKeyHeaderValue`), the `<div id="app">`, the `nomodule` guard-rail, the stylesheet link and the module tag.
-
-Every SPA in *this* plugin uses the manual pattern instead, because `mountMiniApp` cannot inject `window.I18N`, cannot add extra `APP_CONFIG` keys such as `mcpDefaultUrl`, and does not cache-bust the boot script. Use the manual pattern for anything new here; it is also the only way to keep the four mounts consistent.
-
-**Naming warning:** never name the local translations array `$i18n`. Dashboard mount files are `require()`'d at global scope (`cf_app.php` → `header.php`/`views/cf_app.inc.php` → `dashboards.inc.php` → `dashboard-<id>.inc.php`), so a top-level `$i18n = [...]` here becomes a real PHP global and overwrites camila's own `global $i18n` (a `CamilaTranslator` instance set in `camila_hawhaw.php`, used by TinyButStrong's `onshow` auto-merge to render the header's logout/preferences links). That collision breaks the top menu with a TBS error ("item 'getTranslation(...)' is not an existing key in the array") because TBS then finds a plain array instead of the expected object. Use `$pluginI18n` (or any non-colliding name) instead.
+A dashboard file is one call to `CamilaUserInterface::mountMiniApp()`, which injects `worktable-client.js`, `APP_CONFIG`, `I18N`, the `<div id="app">` with its `nomodule` guard-rail, the stylesheet link and the module tag:
 
 ```php
 <?php
+// <Name> dashboard — worktable plugin
+
 global $_CAMILA;
 
 $camilaUI = new CamilaUserInterface();
-$scheme   = $camilaUI->isHttps() ? 'https' : 'http';
-$host     = $_SERVER['HTTP_HOST'];
-// Base path derived from the currently-executing script (cf_app.php lives in the app
-// directory, alongside cf_api.php) instead of a hardcoded '/app/<CAMILA_APP_DIR>/' —
-// so the API URL stays correct when the app is served under a URL prefix, e.g. behind
-// a reverse proxy in a subfolder. Same approach as CamilaUserInterface::mountMiniApp().
-$appBasePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
-$apiUrl      = $scheme . '://' . $host . $appBasePath . '/cf_api.php';
-$config   = [
-    'baseUrl'           => $apiUrl,
-    'apiKeyHeaderName'  => 'Authorization',
-    'apiKeyHeaderValue' => 'PHPSESSID',
-];
-
-$pluginI18n = [/* ... keys loaded from plugin lang file ... */];
-
-$refrCode  = "<script src='../../camila/js/worktable-client.js'></script>";
-$refrCode .= "<script>window.APP_CONFIG = " . json_encode($config, JSON_UNESCAPED_SLASHES) . "</script>";
-$refrCode .= "<script>window.I18N = "       . json_encode($pluginI18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>";
-$_CAMILA['page']->add_raw(new HAW_raw(HAW_HTML, $refrCode));
-
-$html = <<<HTML
-<div id="app"></div>
-<script nomodule>
-  document.body.innerHTML = `<section class="section"><div class="container">
-    <article class="message is-danger">
-      <div class="message-header"><p>Browser not supported</p></div>
-      <div class="message-body">This application requires a modern browser (Chrome or Edge).</div>
-    </article></div></section>`;
-</script>
-HTML;
-
-$_CAMILA['page']->add_raw(new HAW_raw(HAW_HTML, $html));
-
-// Cache-busting, both files — see "Module loading and cache busting"
-$cssVersion = @filemtime(__DIR__ . '/app.css');
-$cssSuffix  = $cssVersion ? ('?v=' . $cssVersion) : '';
-$_CAMILA['page']->camila_add_js("<link href=\"plugins/worktable/app.css" . $cssSuffix . "\" rel=\"stylesheet\">\n");
-
-$scriptVersion = @filemtime(__DIR__ . '/app-<name>.js');
-$verSuffix     = $scriptVersion ? ('?v=' . $scriptVersion) : '';
-$_CAMILA['page']->camila_add_js('<script type="module" src="./plugins/worktable/app-<name>.js' . $verSuffix . '"></script>');
+$camilaUI->mountMiniApp(basename(__DIR__), '/app-<name>.js', '/app.css', ['i18n' => '<name>.']);
 ```
 
-Notes on the template:
+Fourth argument:
 
-- Order matters: `worktable-client.js`, then `APP_CONFIG`, then `I18N`, then the `<div id="app">`, then the module tag last. The module must never run before the global client and the config exist.
-- Omit the closing `?>` — none of the existing mounts have one, and a stray newline after it would be emitted into the page.
-- Omit the `I18N` line for a SPA that has no translatable strings (`dashboard-worktable-explorer.inc.php` does).
-- Keep the `<script nomodule>` guard-rail: it is the only message an old browser gets.
-- Never rebuild the API URL as `'/app/' . CAMILA_APP_DIR . '/cf_api.php'`. Derive it from `dirname($_SERVER['SCRIPT_NAME'])` as above, and build every other endpoint (`mcpDefaultUrl`, custom routes) by concatenating onto `$apiUrl` — one derivation per mount, never two. The two forms are identical on a root-mounted app, so a regression here is invisible until the app moves behind a prefix.
-- Asset URLs stay relative (`../../camila/js/...` in `add_raw`, `./plugins/worktable/...` in `camila_add_js`): they resolve against the document URL and are already prefix-safe. Do not turn them into absolute paths.
+| Option | Value |
+|---|---|
+| `i18n` | a key prefix, or a list of them: the matching lang keys become `window.I18N` |
+| `config` | extra `APP_CONFIG` entries, e.g. `['mcpDefaultUrl' => $camilaUI->appApiUrl() . '?mcp=1']` |
+
+This needs a framework with the fourth argument (2026-12-13 or later): an older one ignores it, and the pages show raw keys.
+
+Notes:
+
+- Do not build the markup, the config or the API URL by hand. Build other endpoint URLs from `$camilaUI->appApiUrl()`, which follows the running script and survives a URL prefix.
+- Omit the closing `?>`.
+- Omit `i18n` for a SPA that has no translatable strings (`dashboard-worktable-explorer.inc.php` does).
+
+**Naming warning:** never name a variable `$i18n` in a dashboard file. Dashboard files are `require()`'d at global scope (`cf_app.php` → `header.php`/`views/cf_app.inc.php` → `dashboards.inc.php` → `dashboard-<id>.inc.php`), so a top-level `$i18n = [...]` there overwrites camila's own `global $i18n` (a `CamilaTranslator` instance set in `camila_hawhaw.php`, used by TinyButStrong's `onshow` auto-merge to render the header's logout/preferences links) and breaks the top menu with a TBS error ("item 'getTranslation(...)' is not an existing key in the array").
 
 `APP_CONFIG` keys used in this plugin:
 
@@ -557,40 +515,15 @@ Notes on the template:
 | `baseUrl` | `<scheme>://<host><app base path>/cf_api.php`, the app base path taken from `dirname($_SERVER['SCRIPT_NAME'])` | every SPA (`WorkTableClient`) |
 | `apiKeyHeaderName` | `Authorization` | every SPA |
 | `apiKeyHeaderValue` | `PHPSESSID` — the session cookie is the credential | every SPA |
-| `mcpDefaultUrl` | `<baseUrl>?mcp=1` — built from the same `$apiUrl` | `endpoints`, `mcp-checker` |
+| `lang` | the page language | `app-boot.js`, guide panel |
+| `version` | cache-busting token of the plugin's front-end files | entry points, `app-boot.js`, guide panel |
+| `mcpDefaultUrl` | `<baseUrl>?mcp=1` | `endpoints`, `mcp-checker` |
 
 `WorkTableClient` also accepts `recordsPath`, `columnsPath`, `permissionsPath`, `sequencePath`, `tablesPath`, `attachmentsPath` and `timeoutMs` (default 20000 ms); none are overridden here, so all default paths apply.
 
 ## Plugin lang loading
 
-Plugin-specific i18n keys live in `lang/{lang}.lang.php`. Load them with a helper function — do not use `camila_get_translation()` for plugin keys.
-
-Wrap the helper in `if (!function_exists('ai_load_lang'))`: dashboard files are `require()`d at global scope, and a bare `function` declaration would fatal the moment two of them end up in one request.
-
-```php
-if (!function_exists('ai_load_lang')) {
-    function ai_load_lang(string $langDir, string $lang): array {
-        $file = $langDir . '/' . $lang . '.lang.php';
-        if (!is_file($file)) $file = $langDir . '/en.lang.php';
-        if (!is_file($file)) return [];
-        $map = [];
-        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-            if (ltrim($line)[0] === '/') continue;
-            $parts = explode(' = ', $line, 2);
-            if (count($parts) === 2) $map[trim($parts[0])] = trim($parts[1]);
-        }
-        return $map;
-    }
-}
-
-$lang       = ai_load_lang(__DIR__ . '/lang', $_CAMILA['lang'] ?? 'en');
-$pluginI18n = [
-    'key' => $lang['plugin.key'] ?? '',
-    // ...
-];
-```
-
-Do not name this array `$i18n` — see the naming warning in "Manual mount pattern" above.
+Plugin-specific i18n keys live in `lang/{lang}.lang.php`. The mount publishes them by prefix (`i18n` option) — do not load them by hand and do not use `camila_get_translation()` for plugin keys.
 
 Lang file format (`lang/en.lang.php`):
 
@@ -604,16 +537,16 @@ plugin.error      = Error
 Rules:
 - Line comments start with `//`
 - Key/value separator is ` = ` (space-equals-space)
-- Fallback is always `en.lang.php`
+- Fallback is always `en.lang.php`, key by key
 - Pass `%s` placeholders in values; replace with positional args in JS via `t(key, value)`
 - `en.lang.php` and `it.lang.php` must carry the same key set; both are maintained here
 - Keys are namespaced by SPA (`home.*`, `endpoints.*`, `mcpChecker.*`) in one shared file per language
-- The mount lists every key it passes explicitly, each with an `?? ''` fallback — no wildcard/prefix export. A key added to the lang file but not to the mount never reaches the browser.
+- The mount publishes by prefix: a key added to the lang file under the page's prefix needs no other change, a key outside it never reaches the browser.
 
 **CLI scripts use the same files.** A script under `tools/` reads `lang/<lang>.lang.php`
 directly with the same parser and the same `en` fallback, under its own `cli.` prefix,
 and takes the language from a `--lang=xx` flag (default `en`). Because no dashboard
-mount lists `cli.*` keys, they never reach the browser — the prefix is what keeps the
+asks for the `cli.` prefix, they never reach the browser — the prefix is what keeps the
 two audiences apart in one file. Terminal output needs line breaks that a browser
 would get from markup, so a CLI loader additionally turns a literal `\n` in a value
 into a real newline; keep that escape out of keys the web UI reads.
@@ -1364,10 +1297,10 @@ Plugin-specific checks:
 
 - the tab appears in `conf/menu.xml`, opens from the tab bar, and `?dashboard=<id>` loads it directly
 - landing with no `dashboard` param still lands on `home` (first tab in `menu.xml`)
-- every `t()` key the SPA uses is present in both `lang/en.lang.php` and `lang/it.lang.php` **and** in the mount's `$pluginI18n` array — an untranslated key renders as the raw key string
+- every `t()` key the SPA uses is present in both `lang/en.lang.php` and `lang/it.lang.php` **and** starts with a prefix the mount asks for — an untranslated key renders as the raw key string
 - the page renders without the client: with `WorkTableClient` missing, the guard message shows instead of a blank page
 - attachments, when used: badge from `listAttachments()`, thumbnail via blob URL (not `attachmentUrl`), object URLs revoked on close
-- the mount emits no output before `add_raw` (no stray whitespace, no closing `?>`), and the top menu still renders — a `$i18n` collision breaks it (see "Naming warning")
+- the dashboard file emits no output of its own (no stray whitespace, no closing `?>`), and the top menu still renders — a `$i18n` collision breaks it (see "Naming warning")
 - destructive endpoints, when present: a non-admin caller gets 403, a tampered or traversing parameter is refused before anything is touched, and a failure part-way through leaves the filesystem exactly as it was. Exercise these against a sandbox copy, never against the live data directory.
 
 ---
