@@ -31,6 +31,12 @@
   <url>?dashboard=tools</url>
  </tab>
  <tab>
+  <id>import-wizard</id>
+  <title>Import examples</title>
+  <lic_title>menu.worktable.import-wizard</lic_title>
+  <url>?dashboard=import-wizard</url>
+ </tab>
+ <tab>
   <id>config</id>
   <title>Configuration</title>
   <lic_title>menu.worktable.config</lic_title>

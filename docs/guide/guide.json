@@ -12,6 +12,7 @@
     { "view": "endpoints", "title": "Endpoints", "group": { "en": "Pages", "it": "Pagine" } },
     { "view": "mcp-checker", "title": "MCP Checker", "group": { "en": "Pages", "it": "Pagine" } },
     { "view": "tools", "title": { "en": "Tools", "it": "Strumenti" }, "group": { "en": "Pages", "it": "Pagine" } },
+    { "view": "import-wizard", "title": { "en": "Import examples", "it": "Importa esempi" }, "group": { "en": "Pages", "it": "Pagine" } },
     { "view": "config", "title": { "en": "Configuration", "it": "Configurazione" }, "group": { "en": "Pages", "it": "Pagine" } }
   ]
 }

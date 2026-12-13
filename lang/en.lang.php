@@ -160,11 +160,34 @@ help.intro = The user guide covers every page of this plugin: what it is for, ho
 help.btn.manual = Manual
 help.note = The manual opens in a new tab and does not need a session.
 
+// --- import examples ---
+importWizard.intro = Fill the data sheets with the example files of the installed plugins.
+importWizard.empty = No data sheets available.
+importWizard.noExamples = No example files for these sheets. A plugin provides them in its examples/<language>/ folder, one file per sheet, named SHEET NAME_description.xlsx.
+importWizard.col.sheet = Data sheet
+importWizard.col.file = Example file
+importWizard.col.status = Status
+importWizard.btn.import = Import
+importWizard.btn.retry = Retry
+importWizard.btn.signout = Sign out and in again
+importWizard.imported = Imported: %s
+importWizard.records = %s records
+importWizard.warn.nonempty = These sheets already contain data. The import will add new records:
+importWizard.queued = Queued
+importWizard.failed = not imported: %s
+importWizard.nodata = no rows read out of %s: check the file headers
+importWizard.warn.failed = Some sheets were not imported in full. Check the sheet and, if needed, empty it and import again (reload the page).
+importWizard.error.session = The session is no longer valid. Sign out and in again.
+importWizard.error.admin = This page is for administrators only.
+importWizard.error.load = Could not load the data.
+importWizard.error.unknown = Unknown error
+
 // --- tab bar (conf/menu.xml <lic_title>): the only keys of this file merged into the shared dictionary ---
 menu.worktable.home = Home
 menu.worktable.explorer = Worktable Explorer
 menu.worktable.endpoints = Endpoints
 menu.worktable.mcp-checker = MCP Checker
 menu.worktable.tools = Tools
+menu.worktable.import-wizard = Import examples
 menu.worktable.config = Configuration
 menu.worktable.help = Help

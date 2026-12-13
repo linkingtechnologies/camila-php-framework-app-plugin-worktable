@@ -366,6 +366,42 @@ if (!function_exists('wt_vardir_logfile')) {
     }
 }
 
+/**
+ * The example spreadsheets shipped by the installed plugins, by data sheet:
+ * plugins/<plugin>/examples/<lang>/<SHEET NAME>_<description>.xlsx
+ * Each plugin uses the folder of the page language, or else "en", or else "it".
+ * With two files for one sheet, the first plugin and file name win.
+ */
+if (!function_exists('wt_import_examples')) {
+    function wt_import_examples(): array {
+        global $_CAMILA;
+        $lang = $_CAMILA['lang'] ?? (defined('CAMILA_LANG') ? CAMILA_LANG : 'en');
+        if (!preg_match('/^[a-z]{2}$/', (string) $lang)) {
+            $lang = 'en';
+        }
+        $byTable = [];
+        $root = CAMILA_APP_PATH . '/plugins';
+        foreach (is_dir($root) ? scandir($root) : [] as $plugin) {
+            if ($plugin[0] === '.') continue;
+            foreach (array_unique([$lang, 'en', 'it']) as $folder) {
+                $dir = "$root/$plugin/examples/$folder";
+                if (!is_dir($dir)) continue;
+                foreach (scandir($dir) as $file) {
+                    $pos = strpos($file, '_');
+                    if (!$pos || !preg_match('/\.xlsx?$/i', $file)) continue;
+                    $byTable += [substr($file, 0, $pos) => [
+                        'filename' => $file,
+                        'filepath' => "/plugins/$plugin/examples/$folder/$file",
+                        'plugin'   => $plugin,
+                    ]];
+                }
+                break;
+            }
+        }
+        return $byTable;
+    }
+}
+
 return [
 
     // GET /worktable/status
@@ -675,6 +711,15 @@ return [
     },
 
     // GET /worktable/tools
+    // For the import page. The import itself (POST /tables/<name>/import) is a
+    // framework route, also for administrators only.
+    'GET /import/examples' => function ($params, $body, $segments) {
+        if (!wt_is_admin()) {
+            return ['__status' => 403, 'error' => 'admin_required', 'message' => 'Importing is for administrators only.'];
+        }
+        return ['byTable' => wt_import_examples() ?: new \stdClass()];
+    },
+
     'GET /tools' => function ($params, $body, $segments) {
         $files = [];
         foreach (wt_tools_files() as $name => $path) {

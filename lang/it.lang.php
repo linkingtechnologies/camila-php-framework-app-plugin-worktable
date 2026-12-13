@@ -160,11 +160,34 @@ help.intro = La guida per l'utente descrive ogni pagina di questo plugin: a cosa
 help.btn.manual = Manuale
 help.note = Il manuale si apre in una nuova scheda e non richiede una sessione.
 
+// --- importazione esempi ---
+importWizard.intro = Riempi le schede dati con i file di esempio dei plugin installati.
+importWizard.empty = Nessuna scheda dati disponibile.
+importWizard.noExamples = Nessun file di esempio per queste schede. Li fornisce un plugin nella sua cartella examples/<lingua>/, un file per scheda, chiamato NOME SCHEDA_descrizione.xlsx.
+importWizard.col.sheet = Scheda dati
+importWizard.col.file = File esempio
+importWizard.col.status = Stato
+importWizard.btn.import = Importa
+importWizard.btn.retry = Riprova
+importWizard.btn.signout = Esci e rientra
+importWizard.imported = Importati: %s
+importWizard.records = %s record
+importWizard.warn.nonempty = Queste schede contengono già dei dati. L'import aggiungerà nuovi record:
+importWizard.queued = In coda
+importWizard.failed = non importati: %s
+importWizard.nodata = nessuna riga letta su %s: controlla le intestazioni del file
+importWizard.warn.failed = Alcune schede non sono state importate per intero. Controlla la scheda e, se serve, svuotala e importa di nuovo (ricarica la pagina).
+importWizard.error.session = La sessione non è più valida. Esci e rientra.
+importWizard.error.admin = Questa pagina è riservata agli amministratori.
+importWizard.error.load = Impossibile caricare i dati.
+importWizard.error.unknown = Errore sconosciuto
+
 // --- barra dei tab (conf/menu.xml <lic_title>): le sole chiavi di questo file unite al dizionario condiviso ---
 menu.worktable.home = Home
 menu.worktable.explorer = Worktable Explorer
 menu.worktable.endpoints = Endpoints
 menu.worktable.mcp-checker = MCP Checker
 menu.worktable.tools = Strumenti
+menu.worktable.import-wizard = Importa esempi
 menu.worktable.config = Configurazione
 menu.worktable.help = Aiuto

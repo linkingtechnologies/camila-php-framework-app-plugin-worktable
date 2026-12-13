@@ -21,7 +21,7 @@ The primary goal is to build administrative tools without introducing unnecessar
 
 ```
 AGENTS.md
-api/handlers.inc.php            custom REST endpoints (status, mcp-proxy, tools, vardir)
+api/handlers.inc.php            custom REST endpoints (status, mcp-proxy, tools, vardir, import examples)
 app.css                         shared SPA styles (.spa-title-box, kiosk table styles)
 conf/menu.xml                   tab bar — declares the dashboards and their order
 conf/repo.json                  GitHub repo metadata (upstream: camila-php-framework-app-plugin-worktable)
@@ -52,6 +52,7 @@ tools/                          helper scripts: Python clients (downloadable fro
 | Endpoints | `endpoints` | `dashboard-endpoints.inc.php` | `app-endpoints.js` + `views/endpoints/index.js` | `specs/endpoints/` |
 | MCP Checker | `mcp-checker` | `dashboard-mcp-checker.inc.php` | `app-mcp-checker.js` + `views/mcp-checker/index.js` | `specs/mcp-checker/` |
 | Tools | `tools` | `dashboard-tools.inc.php` | `app-tools.js` + `views/tools/index.js` | `specs/tools/` |
+| Import examples | `import-wizard` | `dashboard-import-wizard.inc.php` | `app-import-wizard.js` + `views/import-wizard/index.js` | `specs/import-wizard/` |
 | Configuration | `config` | `dashboard-config.inc.php` | `app-config.js` + `views/config/index.js` | `specs/config/` |
 | Help | `help` | `dashboard-help.inc.php` (PHP page: the **Manual** button) | — | — |
 
@@ -754,6 +755,8 @@ client.importTable(name, filepath, sheet)
 client.importTableUpload(name, file, sheet)
 ```
 
+Both are for administrators only (`403` otherwise). The page that imports the example files of the installed plugins is `import-wizard`: see `specs/import-wizard/`.
+
 ## Custom plugin endpoints
 
 ```js
@@ -774,6 +777,7 @@ This plugin's own endpoints live in `api/handlers.inc.php`:
 | `GET /worktable/status` | liveness check → `{ status: "ok" }` |
 | `GET /worktable/vardir` | **admin only.** State of `CAMILA_VAR_ROOTDIR` plus the preflight for rotating it → `{ currentName, base, rotated, targetName, checks, warnings, canRotate, token }` |
 | `POST /worktable/vardir/rotate` | **admin only.** Renames `CAMILA_VAR_ROOTDIR` to `<base>-<guid>` and writes a one-line stub at the old path. Body `{ targetName, token }`, plus `defer: true` to hand the job to a detached retrying process instead (no web-server restart). Rolls back on any failure after the rename. See `specs/config/`. |
+| `GET /worktable/import/examples` | **admin only.** Example spreadsheets of the installed plugins, by data sheet → `{ byTable }`. See `specs/import-wizard/`. |
 | `GET /worktable/tools` | lists the downloadable files in `tools/` (`*.py` + `*.example`, via `scandir()` so dotfiles are included) → `{ files: [{ name, size, lang }] }`. The Tools SPA links the files themselves as static assets. |
 | `POST /worktable/mcp-proxy` | **admin only.** Forwards one JSON-RPC 2.0 message to an MCP Streamable HTTP endpoint, sidestepping browser CORS. Destinations are restricted against SSRF: public addresses; loopback/private only for a Camila MCP URL or a host in `CAMILA_MCP_PROXY_ALLOWED_HOSTS`; link-local/reserved never (see `specs/mcp-checker/design.md`). Body `{ url, authHeader?, sessionId?, payload }` → `{ httpStatus, sessionId, body, raw }`. Parses both `application/json` and `text/event-stream` (`data:` lines) responses, and surfaces `Mcp-Session-Id` from the response headers. Used by the MCP Checker SPA. |
 

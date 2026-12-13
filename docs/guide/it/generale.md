@@ -11,6 +11,7 @@ Ogni tab del plugin è una pagina con la sua guida:
 - [Endpoints](guide:endpoints): gli indirizzi di questa istanza e come collegare Claude Desktop e ChatGPT;
 - [MCP Checker](guide:mcp-checker): provare un server MCP ed elencarne gli strumenti;
 - [Strumenti](guide:tools): scaricare gli script Python di supporto;
+- [Importa esempi](guide:import-wizard): riempire le schede dati con dati di esempio;
 - [Configurazione](guide:config): rinominare la cartella dati con un nome non indovinabile.
 
 L'ultimo tab, *Aiuto*, apre questo manuale.
