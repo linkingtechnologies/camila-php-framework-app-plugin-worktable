@@ -89,8 +89,10 @@ Do not "fix" them as a side effect.
 
 * `views/worktable-explorer/index.js` was ported from `segreteria-campo`: its texts are Italian only, it
   uses inline styles, and it has no `window.I18N`. Its English guide writes the labels in Italian.
-* The explorer offers to upload non-images "without crop", which the API always refuses.
-* `app-mcp-checker.js` uses a `cancelled` flag to discard stale replies; new code uses a sequence number.
+* The explorer still has a branch that uploads a file that is not an image; the API always refuses it (the
+  file input asks for images, so it is hardly reachable).
+* `views/mcp-checker` and `views/config` use a `cancelled` flag to discard stale replies; new code uses a
+  sequence number.
 * `views/home`, `endpoints`, `tools`, `mcp-checker` and `config` keep module-level `html`, `render`,
   `client`, `root` assigned by the exported function.
 
