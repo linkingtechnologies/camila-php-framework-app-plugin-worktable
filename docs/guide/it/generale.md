@@ -13,6 +13,7 @@ Ogni tab del plugin è una pagina con la sua guida:
 - [Strumenti](guide:tools): scaricare gli script Python di supporto;
 - [Importa esempi](guide:import-wizard): riempire le schede dati con dati di esempio;
 - [Backup](guide:backup): scaricare una copia delle schede dati e dell'applicazione;
+- [Info server](guide:server-info): gli indirizzi per collegare altri dispositivi e lo stato del computer;
 - [Configurazione](guide:config): rinominare la cartella dati con un nome non indovinabile.
 
 L'ultimo tab, *Aiuto*, apre questo manuale.

@@ -204,6 +204,35 @@ backup.error.load = Could not load the data.
 backup.error.export = Not downloaded
 backup.error.unknown = Unknown error
 
+// --- server info ---
+serverInfo.intro = Addresses to open the application from another device on the same network.
+serverInfo.addresses.help = Which one works depends on the network and the firewall.
+serverInfo.addresses.empty = No network address found.
+serverInfo.tag.current = In use
+serverInfo.tag.name = Computer name
+serverInfo.tag.ip = IP address
+serverInfo.btn.copy = Copy
+serverInfo.copied = Copied
+serverInfo.btn.refresh = Refresh
+serverInfo.btn.retry = Retry
+serverInfo.btn.signout = Sign out and in again
+serverInfo.system.title = This computer
+serverInfo.php = PHP version
+serverInfo.memoryLimit = PHP memory limit
+serverInfo.disk = Disk of the application
+serverInfo.ram = Memory (RAM)
+serverInfo.cpu = Processor load
+serverInfo.loadAverage = Load average (1, 5, 15 min)
+serverInfo.database = Database size
+serverInfo.container = Runs in a container
+serverInfo.yes = Yes
+serverInfo.no = No
+serverInfo.freeOf = %s free of %s
+serverInfo.unavailable = Not available
+serverInfo.error.session = The session is no longer valid. Sign out and in again.
+serverInfo.error.load = Could not load the data.
+serverInfo.error.unknown = Unknown error
+
 // --- tab bar (conf/menu.xml <lic_title>): the only keys of this file merged into the shared dictionary ---
 menu.worktable.home = Home
 menu.worktable.explorer = Worktable Explorer
@@ -212,5 +241,6 @@ menu.worktable.mcp-checker = MCP Checker
 menu.worktable.tools = Tools
 menu.worktable.import-wizard = Import examples
 menu.worktable.backup = Backup
+menu.worktable.server-info = Server info
 menu.worktable.config = Configuration
 menu.worktable.help = Help

@@ -14,6 +14,7 @@
     { "view": "tools", "title": { "en": "Tools", "it": "Strumenti" }, "group": { "en": "Pages", "it": "Pagine" } },
     { "view": "import-wizard", "title": { "en": "Import examples", "it": "Importa esempi" }, "group": { "en": "Pages", "it": "Pagine" } },
     { "view": "backup", "title": "Backup", "group": { "en": "Pages", "it": "Pagine" } },
+    { "view": "server-info", "title": { "en": "Server info", "it": "Info server" }, "group": { "en": "Pages", "it": "Pagine" } },
     { "view": "config", "title": { "en": "Configuration", "it": "Configurazione" }, "group": { "en": "Pages", "it": "Pagine" } }
   ]
 }

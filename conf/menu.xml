@@ -43,6 +43,12 @@
   <url>?dashboard=backup</url>
  </tab>
  <tab>
+  <id>server-info</id>
+  <title>Server info</title>
+  <lic_title>menu.worktable.server-info</lic_title>
+  <url>?dashboard=server-info</url>
+ </tab>
+ <tab>
   <id>config</id>
   <title>Configuration</title>
   <lic_title>menu.worktable.config</lic_title>

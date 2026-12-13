@@ -489,6 +489,85 @@ if (!function_exists('wt_send_temp_file')) {
     }
 }
 
+if (!function_exists('wt_server_ips')) {
+    /** IPv4 addresses another device on the network can use to reach this computer. */
+    function wt_server_ips(): array {
+        $ips = gethostbynamel((string) gethostname()) ?: [];
+        $ips[] = (string) ($_SERVER['SERVER_ADDR'] ?? '');
+        // loopback and self-assigned addresses are of no use to another device
+        return array_values(array_unique(array_filter($ips, function ($ip) {
+            return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false
+                && !str_starts_with($ip, '127.') && !str_starts_with($ip, '169.254.') && $ip !== '0.0.0.0';
+        })));
+    }
+
+    /** Memory in bytes and processor load; null where the system does not tell. */
+    function wt_server_load(): array {
+        $out = ['ramTotal' => null, 'ramAvailable' => null, 'cpuPercent' => null, 'loadAverage' => null];
+        if (PHP_OS_FAMILY === 'Windows') {
+            if (!function_exists('shell_exec')) {
+                return $out;
+            }
+            // wmic is gone from current Windows: CIM through PowerShell
+            $script = <<<'PS'
+$o = Get-CimInstance Win32_OperatingSystem; $c = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average; '{0} {1} {2}' -f $o.TotalVisibleMemorySize, $o.FreePhysicalMemory, [int]$c
+PS;
+            $reply = shell_exec('powershell -NoProfile -NonInteractive -Command "' . trim($script) . '"');
+            if (preg_match('/^(\d+) (\d+) (\d+)/', trim((string) $reply), $m)) {
+                $out['ramTotal']     = (int) $m[1] * 1024;
+                $out['ramAvailable'] = (int) $m[2] * 1024;
+                $out['cpuPercent']   = (int) $m[3];
+            }
+            return $out;
+        }
+        if (@is_readable('/proc/meminfo')) {
+            $meminfo = (string) file_get_contents('/proc/meminfo');
+            foreach (['ramTotal' => 'MemTotal', 'ramAvailable' => 'MemAvailable'] as $key => $label) {
+                if (preg_match('/^' . $label . ':\s+(\d+)/m', $meminfo, $m)) {
+                    $out[$key] = (int) $m[1] * 1024;
+                }
+            }
+        }
+        $load = function_exists('sys_getloadavg') ? sys_getloadavg() : false;
+        if ($load !== false) {
+            $out['loadAverage'] = $load;
+        }
+        return $out;
+    }
+
+    /** Size of the application's database in bytes, or null. */
+    function wt_database_size(): ?int {
+        global $_CAMILA;
+        $db = $_CAMILA['db'];
+        if (wt_is_sqlite()) {
+            $size = (int) $db->GetOne('PRAGMA page_count') * (int) $db->GetOne('PRAGMA page_size');
+        } elseif (str_contains((string) $db->databaseType, 'mysql')) {
+            $size = (int) $db->GetOne('SELECT SUM(data_length + index_length) FROM information_schema.tables WHERE table_schema = DATABASE()');
+        } else {
+            return null;
+        }
+        return $size > 0 ? $size : null;
+    }
+
+    function wt_server_system(): array {
+        $dir = defined('CAMILA_APP_PATH') ? CAMILA_APP_PATH : __DIR__;
+        $free  = @disk_free_space($dir);
+        $total = @disk_total_space($dir);
+        $container = PHP_OS_FAMILY === 'Linux'
+            && (@file_exists('/.dockerenv') || @file_exists('/run/.containerenv')
+                || (@is_readable('/proc/1/cgroup')
+                    && preg_match('/docker|kubepods|containerd/i', (string) file_get_contents('/proc/1/cgroup'))));
+        return [
+            'php'          => PHP_VERSION,
+            'memoryLimit'  => (string) ini_get('memory_limit'),
+            'diskFree'     => $free === false ? null : $free,
+            'diskTotal'    => $total === false ? null : $total,
+            'databaseSize' => wt_database_size(),
+            'container'    => (bool) $container,
+        ] + wt_server_load();
+    }
+}
+
 return [
 
     // GET /worktable/status
@@ -845,6 +924,21 @@ return [
             return ['__status' => 500, 'error' => 'backup_failed', 'message' => $_CAMILA['db']->ErrorMsg()];
         }
         wt_send_temp_file($copy, wt_backup_name('db'), 'application/octet-stream');
+    },
+
+    // Server info page. The addresses help connecting other devices and are for
+    // every signed-in user; the details of the computer are for administrators.
+    'GET /server/addresses' => function ($params, $body, $segments) {
+        return ['name' => (string) gethostname(), 'ips' => wt_server_ips(), 'admin' => wt_is_admin()];
+    },
+
+    'GET /server/system' => function ($params, $body, $segments) {
+        if (!wt_is_admin()) {
+            return ['__status' => 403, 'error' => 'admin_required', 'message' => 'Server details are for administrators only.'];
+        }
+        // the readings take seconds: do not keep the user's other requests waiting on the session
+        session_write_close();
+        return wt_server_system();
     },
 
     'GET /tools' => function ($params, $body, $segments) {
