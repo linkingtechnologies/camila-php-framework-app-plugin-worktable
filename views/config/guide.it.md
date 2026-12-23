@@ -21,7 +21,7 @@ Compare un avviso giallo quando il database SQLite sta dentro la cartella da rin
 
 ## La soluzione vera: la regola nginx {#nginx}
 
-Il riquadro **La soluzione vera: negare la cartella in nginx** conta più della rotazione. Un nome casuale nasconde solo il percorso, non controlla l'accesso; e il file `.htaccess` dentro la cartella vale solo per Apache. Il riquadro mostra la regola da aggiungere al server block di nginx perché i dati non vengano mai serviti, comunque si chiami la cartella. **Copia** la copia. La sua prima riga dice cosa ha trovato la verifica qui sopra.
+Il riquadro **La soluzione vera: negare la cartella in nginx** conta più della rotazione. Un nome casuale nasconde solo il percorso, non controlla l'accesso; e il file `.htaccess` dentro la cartella vale solo per Apache. Il riquadro mostra la regola da aggiungere al server block di nginx perché i dati non vengano mai serviti, comunque si chiami la cartella. La sua prima riga dice cosa ha trovato la verifica qui sopra. Se la cartella non risponde via HTTP non c'è niente da aggiungere, e spiegazione e regola restano chiuse: **Mostra regola** le apre, **Nascondi regola** le richiude. **Copia** copia la regola.
 
 ## Ruotare il nome {#ruotare}
 

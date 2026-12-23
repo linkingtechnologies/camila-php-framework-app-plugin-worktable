@@ -14,11 +14,11 @@ Single view, no wizard steps. The confirmation is an inline panel, not a modal.
 │  │ Database over HTTP  downloadable without a session     │  │
 │  │ Compatibility stub  None                               │  │
 │  └────────────────────────────────────────────────────────┘  │
-│  [ warning: sqlite inside / windows open handle ]            │
 │  [ confirm panel — only after the first click ]              │
+│  [ warning: sqlite inside / windows open handle ]            │
+│  the real fix — nginx deny rule, with copy button            │
 │  Preflight checks ✓✓✓✓                                       │
 └──────────────────────────────────────────────────────────────┘
-[ box: the real fix — nginx deny rule, with copy button        ]
 ```
 
 ## State shape
@@ -33,6 +33,7 @@ const state = {
   result:     null,      // { ok, from, to, stub } after success
   failure:    null,      // { error, message } after a failed rotation
   exposure:   "unknown", // "unknown" | "checking" | "exposed" | "protected"
+  showRule:   false,     // the nginx rule, unfolded by hand while "protected"
   copied:     false,     // clipboard feedback for the nginx snippet
 };
 ```
@@ -184,6 +185,9 @@ parenthesis`. The rule is shipped in the bundle templates
 location so that `var/config.php` is denied rather than executed, next to a companion
 rule that denies dotfiles (`.env` and friends) while still allowing `*.example` and
 `/.well-known/`.
+
+While the probe says "protected" there is nothing to add, so the explanation and the
+rule are folded behind **Show the rule**; they stay open in every other verdict.
 
 ## Platform behaviour
 

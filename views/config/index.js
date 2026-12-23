@@ -29,6 +29,7 @@ const state = {
   result:    null,    // { to } after success
   failure:   null,    // { error, message } after a failed rotation
   exposure:  "unknown", // "unknown" | "checking" | "exposed" | "protected"
+  showRule:  false,   // the nginx rule, unfolded by hand while the directory is protected
   copied:    false,
   copiedCmd: false,
   scheduled: null,      // { to, waitFor } once a background run was launched
@@ -252,6 +253,8 @@ async function copyText(value, flag) {
 const copySnippet = () => copyText(NGINX_SNIPPET, "copied");
 const copyCommand = () => copyText(cliCommand(), "copiedCmd");
 
+const toggleRule = () => { state.showRule = !state.showRule; mount(); };
+
 // The bundle's start/stop scripts exist only on the Windows builds; the server
 // says which platform it is, so the hint is never shown on a Linux install.
 function serverHint(batName) {
@@ -408,15 +411,29 @@ function NginxStatus() {
   }
 }
 
-// Rendered right under the state table (not as a separate box further down the
-// page), because "Data directory over HTTP" in that table is the row this section
-// explains and fixes — the operator should not have to scroll past the preflight
-// checks to find out what a red tag there means.
+// Kept close to the state table (not a separate box further down the page), because
+// "Data directory over HTTP" in that table is the row this section explains and
+// fixes. Only the rotation's confirmation and its warnings come before it.
 function NginxSection() {
+  // With the directory protected there is nothing to add: the explanation and the
+  // rule stay folded. Folded while checking too, so that they do not flash.
+  const isProtected = state.exposure === "protected";
+  const folded = state.exposure === "checking" || (isProtected && !state.showRule);
   return html`
     <hr class="my-4">
     <h4 class="title is-6 mb-2">${t("config.nginx.title")}</h4>
     ${NginxStatus()}
+    ${isProtected ? html`
+      <button type="button" class="button is-small mb-3" aria-expanded="${state.showRule}" @click=${toggleRule}>
+        <span class="icon"><i class="${state.showRule ? "ri-eye-off-line" : "ri-eye-line"}"></i></span>
+        <span>${state.showRule ? t("config.btn.hideRule") : t("config.btn.showRule")}</span>
+      </button>` : ""}
+    ${folded ? "" : NginxRule()}
+  `;
+}
+
+function NginxRule() {
+  return html`
     <p class="mb-3">${t("config.nginx.body")}</p>
     <div class="field has-addons">
       <div class="control is-expanded">
@@ -561,9 +578,9 @@ function App() {
 
         ${info ? html`
           ${StateBox(info)}
-          ${NginxSection()}
-          ${Warnings(info)}
           ${state.confirming ? ConfirmPanel(info) : ""}
+          ${Warnings(info)}
+          ${NginxSection()}
           ${ChecksBox(info)}
         ` : ""}
       </div>

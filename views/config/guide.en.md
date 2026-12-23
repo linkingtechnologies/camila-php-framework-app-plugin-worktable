@@ -21,7 +21,7 @@ A yellow warning appears when the SQLite database lives inside the folder to ren
 
 ## The real fix: the nginx rule {#nginx}
 
-The box **The real fix: deny the directory in nginx** matters more than the rename. A random name only hides the path, it does not control access; and the `.htaccess` file inside the folder only works on Apache. The box shows the rule to add to the nginx server block so that the data is never served, whatever the folder is called. **Copy** copies it. Its first line says what the check above found.
+The box **The real fix: deny the directory in nginx** matters more than the rename. A random name only hides the path, it does not control access; and the `.htaccess` file inside the folder only works on Apache. The box shows the rule to add to the nginx server block so that the data is never served, whatever the folder is called. Its first line says what the check above found. If the directory does not answer over HTTP there is nothing to add, and the explanation and the rule stay folded: **Show the rule** opens them, **Hide the rule** folds them again. **Copy** copies the rule.
 
 ## Rotate the name {#ruotare}
 
