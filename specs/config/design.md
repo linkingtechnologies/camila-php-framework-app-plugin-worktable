@@ -99,6 +99,11 @@ automatically, because the real config defines
 `CAMILA_DB_DSN`, …) derives from it. `CAMILA_APP_PATH`, `CAMILA_APP_DIR` and
 `CAMILA_HOMEDIR` derive from its *parent*, so they are unaffected.
 
+A path written as `var/…`, relative to the application, does not follow: print
+templates include their headings and logo that way. The framework resolves those
+includes to `CAMILA_VAR_ROOTDIR`; with a framework older than 2026-12-23,
+"Applica modello" answers HTTP 500 after a rotation.
+
 Verified in a sandbox: after a rotation, loading the stub in a clean PHP process
 resolves `CAMILA_VAR_ROOTDIR` to the rotated directory.
 
