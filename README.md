@@ -3,14 +3,12 @@
 General tools for any [Camila PHP Framework](https://github.com/linkingtechnologies/camila-php-framework)
 application, and the reference for writing plugins.
 
-| Page | What it does |
+| Section | Pages |
 |---|---|
-| Worktable Explorer | browse and edit the data of every sheet |
-| Endpoints, MCP Checker | the application's API addresses, and a test of MCP servers |
-| Tools | downloadable client scripts |
-| Import examples | load the example data of the installed plugins |
-| Backup | download the application and its database |
-| Server info, Configuration | addresses, system facts, data directory |
+| Data | Worktable Explorer (browse and edit every sheet), Import examples, Backup |
+| Integrations (administrators) | API addresses, a test of MCP servers, downloadable client scripts |
+| System | addresses of the application, system facts, data directory |
+| Help | the manual |
 
 Other plugins, such as [segreteria-campo](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-segreteria-campo)
 and [preaccreditamenti](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-preaccreditamenti),

@@ -6,7 +6,7 @@ Landing SPA of the **worktable** plugin (tab "Home", dashboard id `home`, the pl
 
 ## Goal
 
-Give the operator a landing page when opening the plugin. Currently just a welcome message — placeholder, content to be defined later.
+Give the operator a landing page that leads to the sections of the plugin.
 
 ## Primary Actor
 
@@ -18,19 +18,16 @@ CAMILA WorkTable administrator / developer.
 
 ## Postconditions — Success
 
-- A welcome message is shown.
+- The sections the user may open are shown.
 
 ## Main Success Scenario
 
 ### Step 1 — Land on the Home tab
 
 1. User opens the "Home" tab (default tab of the plugin), or the plugin with no `dashboard` param.
-2. The page shows a static welcome title and message.
+2. The page shows a card for each section (Data, Integrations, System, Help) with a button for each page the user may open.
+3. User presses a button and the page opens.
 
 ## Extensions
 
-None yet — no interaction, no network calls, nothing that can fail.
-
-## Status
-
-Placeholder only. Revisit once the intended content for this page is decided.
+- 2a. The user is not an administrator: no Integrations card, and no "Import examples" or "Configuration" button.

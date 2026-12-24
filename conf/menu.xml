@@ -8,51 +8,25 @@
  </tab>
  <tab>
   <id>worktable-explorer</id>
-  <title>Worktable Explorer</title>
-  <lic_title>menu.worktable.explorer</lic_title>
+  <title>Data</title>
+  <lic_title>menu.worktable.data</lic_title>
   <url>?dashboard=worktable-explorer</url>
+  <pages>import-wizard,backup</pages>
  </tab>
  <tab>
   <id>endpoints</id>
-  <title>Endpoints</title>
-  <lic_title>menu.worktable.endpoints</lic_title>
+  <title>Integrations</title>
+  <lic_title>menu.worktable.integrations</lic_title>
   <url>?dashboard=endpoints</url>
- </tab>
- <tab>
-  <id>mcp-checker</id>
-  <title>MCP Checker</title>
-  <lic_title>menu.worktable.mcp-checker</lic_title>
-  <url>?dashboard=mcp-checker</url>
- </tab>
- <tab>
-  <id>tools</id>
-  <title>Tools</title>
-  <lic_title>menu.worktable.tools</lic_title>
-  <url>?dashboard=tools</url>
- </tab>
- <tab>
-  <id>import-wizard</id>
-  <title>Import examples</title>
-  <lic_title>menu.worktable.import-wizard</lic_title>
-  <url>?dashboard=import-wizard</url>
- </tab>
- <tab>
-  <id>backup</id>
-  <title>Backup</title>
-  <lic_title>menu.worktable.backup</lic_title>
-  <url>?dashboard=backup</url>
+  <pages>mcp-checker,tools</pages>
+  <admin>true</admin>
  </tab>
  <tab>
   <id>server-info</id>
-  <title>Server info</title>
-  <lic_title>menu.worktable.server-info</lic_title>
+  <title>System</title>
+  <lic_title>menu.worktable.system</lic_title>
   <url>?dashboard=server-info</url>
- </tab>
- <tab>
-  <id>config</id>
-  <title>Configuration</title>
-  <lic_title>menu.worktable.config</lic_title>
-  <url>?dashboard=config</url>
+  <pages>config</pages>
  </tab>
  <tab>
   <id>help</id>

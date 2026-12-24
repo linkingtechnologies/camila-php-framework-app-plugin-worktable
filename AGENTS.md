@@ -17,7 +17,8 @@ Below is only what is specific to this plugin.
 ```
 api/handlers.inc.php            custom endpoints (table below)
 app.css                         shared SPA styles
-conf/menu.xml                   tab bar
+conf/menu.xml                   tab bar: one tab per section
+nav.inc.php                     sections and pages: buttons on top of each page, cards of the home
 conf/repo.json                  GitHub repository metadata
 dashboards.inc.php              delegates to the framework dispatcher
 dashboard-<id>.inc.php          one mount per SPA (dashboard-help.inc.php: PHP page, no SPA)
@@ -39,15 +40,17 @@ The PHP mount of each page lives in its `dashboard-<id>.inc.php`: there is no se
 | Tab | Dashboard id | View | Spec |
 |---|---|---|---|
 | Home | `home` | `views/home/` | `specs/home/` |
-| Worktable Explorer | `worktable-explorer` | `views/worktable-explorer/` | `specs/worktable-explorer/` |
-| Endpoints | `endpoints` | `views/endpoints/` | `specs/endpoints/` |
-| MCP Checker | `mcp-checker` | `views/mcp-checker/` | `specs/mcp-checker/` |
-| Tools | `tools` | `views/tools/` | `specs/tools/` |
-| Import examples | `import-wizard` | `views/import-wizard/` | `specs/import-wizard/` |
-| Backup | `backup` | `views/backup/` | `specs/backup/` |
-| Server info | `server-info` | `views/server-info/` | `specs/server-info/` |
-| Configuration | `config` | `views/config/` | `specs/config/` |
+| Data | `worktable-explorer` | `views/worktable-explorer/` | `specs/worktable-explorer/` |
+| Data | `import-wizard` (admin) | `views/import-wizard/` | `specs/import-wizard/` |
+| Data | `backup` | `views/backup/` | `specs/backup/` |
+| Integrations (admin) | `endpoints` | `views/endpoints/` | `specs/endpoints/` |
+| Integrations (admin) | `mcp-checker` | `views/mcp-checker/` | `specs/mcp-checker/` |
+| Integrations (admin) | `tools` | `views/tools/` | `specs/tools/` |
+| System | `server-info` | `views/server-info/` | `specs/server-info/` |
+| System | `config` (admin) | `views/config/` | `specs/config/` |
 | Help | `help` | PHP page with the **Manual** button | — |
+
+A page is added both to `conf/menu.xml` and to `nav.inc.php`.
 
 `home` is the default tab because it is first in `conf/menu.xml`.
 

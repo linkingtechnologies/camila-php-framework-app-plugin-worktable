@@ -70,3 +70,8 @@ tr.is-readonly input {
   white-space: pre-wrap;
   word-break: break-all;
 }
+
+/* cards of the home page: one height in a row */
+#app .wt-home-section {
+  height: 100%;
+}

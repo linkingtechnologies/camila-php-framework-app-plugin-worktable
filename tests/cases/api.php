@@ -62,17 +62,21 @@ test('api: the backups hold the data of the application', function (TestApp $app
         same(200, $response->status, substr($response->body, 0, 300));
         return $response->body;
     };
-    same(array('sqlite' => true), json_decode($download('info'), true), 'the database of the test application');
+    // the database itself is offered only when it is a SQLite file
+    $sqlite = $app->database === 'sqlite';
+    same(array('sqlite' => $sqlite), json_decode($download('info'), true), 'the database of the test application');
 
-    $database = $download('database');
-    same("SQLite format 3\0", substr($database, 0, 16), 'not a SQLite file');
-    $file = "{$app->dir}/var/backup-copy.db";
-    file_put_contents($file, $database);
-    $db = new SQLite3($file, SQLITE3_OPEN_READONLY);
-    $rows = $db->querySingle('SELECT COUNT(*) FROM ' . $app->table('worktable1'));
-    $db->close();
-    unlink($file);
-    same(1, $rows, 'rows in the copy of the database');
+    if ($sqlite) {
+        $database = $download('database');
+        same("SQLite format 3\0", substr($database, 0, 16), 'not a SQLite file');
+        $file = "{$app->dir}/var/backup-copy.db";
+        file_put_contents($file, $database);
+        $db = new SQLite3($file, SQLITE3_OPEN_READONLY);
+        $rows = $db->querySingle('SELECT COUNT(*) FROM ' . $app->table('worktable1'));
+        $db->close();
+        unlink($file);
+        same(1, $rows, 'rows in the copy of the database');
+    }
 
     $file = "{$app->dir}/var/backup.zip";
     file_put_contents($file, $download('application'));

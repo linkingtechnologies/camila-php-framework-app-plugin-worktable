@@ -2,18 +2,20 @@
 
 ## Structure
 
-Single view, no wizard steps.
+Single view, no wizard steps: a title box and one card per section of the plugin.
 
 ```
-┌──────────────────────────────────────────┐
-│  Welcome title                           │
-│  Welcome message                         │
-└──────────────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│  Welcome title / message                     │
+└──────────────────────────────────────────────┘
+┌ Data ─────┐ ┌ Integrations ┐ ┌ System ┐ ┌ Help ┐
+│ buttons   │ │ buttons      │ │ ...    │ │ ...  │
+└───────────┘ └──────────────┘ └────────┘ └──────┘
 ```
 
 ## State shape
 
-None. Static content, no state object.
+None.
 
 ## Tables involved
 
@@ -21,14 +23,8 @@ None.
 
 ## Payload
 
-No network calls. `window.APP_CONFIG` is injected (baseUrl / apiKeyHeader*) by `mountMiniApp()`, but unused by this view — kept for consistency with the other dashboards and in case this page grows beyond a static welcome message.
+No network calls. `APP_CONFIG.sections` comes from `wt_sections()` in `nav.inc.php`, which holds only the pages the user may open.
 
-## Classification logic
+## Sections
 
-Not applicable.
-
-## Other technical notes
-
-- Placeholder implementation: `views/home/index.js` (mounted by the shell `app-home.js` through `app-boot.js`) renders `home.welcome.title` / `home.welcome.message` from the lang file and nothing else.
-- No WorkTableClient calls (no `client.call()` / `client.table()`).
-- Formerly, this dashboard id (`m0`/"home") hosted the MCP-endpoint display feature; that moved to the `endpoints` dashboard (see `specs/endpoints/`) when this plugin's real home page is implemented.
+`nav.inc.php` is the list of sections and pages. `conf/menu.xml` has the same ones: a tab per section, its first page as `<id>`, the others in `<pages>`, `<admin>` for a section that is only for administrators.

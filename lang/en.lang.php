@@ -36,7 +36,11 @@ endpoints.openai.warnNotPublic = This environment's MCP endpoint is not a public
 endpoints.openai.warnAuth = Unconfirmed: ChatGPT's connector setup is reported to support OAuth or no authentication. This app's MCP endpoint instead requires a custom "X-API-Key" header — verify whether ChatGPT lets you attach that header before relying on this connection.
 
 home.welcome.title = Welcome
-home.welcome.message = This is the worktable plugin's landing page.
+home.welcome.message = Choose where to start.
+home.section.data = Look at, load and download the data of the sheets.
+home.section.integrations = Connect external programs and AI assistants.
+home.section.system = Addresses of the application, computer and data directory.
+home.section.help = The manual of the plugin.
 
 tools.intro = Python helper scripts for this WorkTable instance.
 tools.empty = No downloadable scripts found in the plugin's tools/ directory.
@@ -237,6 +241,9 @@ serverInfo.error.unknown = Unknown error
 
 // --- tab bar (conf/menu.xml <lic_title>): the only keys of this file merged into the shared dictionary ---
 menu.worktable.home = Home
+menu.worktable.data = Data
+menu.worktable.integrations = Integrations
+menu.worktable.system = System
 menu.worktable.explorer = Worktable Explorer
 menu.worktable.endpoints = Endpoints
 menu.worktable.mcp-checker = MCP Checker

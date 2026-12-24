@@ -73,7 +73,7 @@ test('browser: the sheets and the application are downloaded', function (TestApp
     check(preg_match('/\.zip PK/', $r['application']) === 1, "the application was saved as '{$r['application']}'");
     check(preg_match('/\.(db|sqlite) SQ/', $r['database']) === 1, "the database was saved as '{$r['database']}'");
     same(array(), $r['problems'], 'errors in the browser');
-});
+}, array('db' => array('sqlite')));   // the button for the database is there only with SQLite
 
 test('browser: the import wizard fills a sheet with an example workbook', function (TestApp $app) {
     $folder = "{$app->dir}/plugins/worktable/examples/it";

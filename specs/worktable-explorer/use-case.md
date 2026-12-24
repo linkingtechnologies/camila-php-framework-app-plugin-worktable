@@ -37,7 +37,7 @@ CAMILA WorkTable administrator / developer.
 
 ### Step 1 — Pick a table
 
-1. User opens the "Worktable Explorer" tab; the list of available tables loads into a selector.
+1. User opens **Data → Worktable Explorer**; the list of available tables loads into a selector.
 2. User picks a table; its records load (default page size 20, sorted by `id` ascending).
 
 ### Step 2 — Browse

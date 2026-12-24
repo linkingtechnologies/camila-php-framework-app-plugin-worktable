@@ -8,8 +8,11 @@ const WT_PLUGIN = __DIR__ . '/../..';
 /* The pages of the plugin, as its menu lists them. */
 function wt_dashboards(): array
 {
-    preg_match_all('/\?dashboard=([a-z0-9-]+)/', file_get_contents(WT_PLUGIN . '/conf/menu.xml'), $found);
-    return array_values(array_unique($found[1]));
+    $pages = array();
+    foreach (simplexml_load_file(WT_PLUGIN . '/conf/menu.xml')->tab as $tab) {
+        $pages = array_merge($pages, preg_split('/\s*,\s*/', trim($tab->id . ',' . $tab->pages, ', ')));
+    }
+    return array_values(array_unique($pages));
 }
 
 /* Adds a row to the sheet of the test application: its id. */

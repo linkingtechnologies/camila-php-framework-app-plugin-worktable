@@ -36,9 +36,9 @@ CAMILA WorkTable administrator / developer.
 
 ## Main Success Scenario
 
-### Step 1 — Open the Tools tab
+### Step 1 — Open the Tools page
 
-1. User opens the "Tools" tab.
+1. User opens **Integrations → Tools**.
 2. The page lists every downloadable file with its name, a one-line description of what it does, and its size — `.py` scripts and `.env` templates together.
 3. Below the list the page shows the dependency install command, how to prepare the `.env` file, and how to run the script.
 

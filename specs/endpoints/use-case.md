@@ -35,9 +35,9 @@ CAMILA WorkTable administrator / developer.
 
 ## Main Success Scenario
 
-### Step 1 — Open the Endpoints tab
+### Step 1 — Open the Endpoints page
 
-1. User opens the "Endpoints" tab.
+1. User opens **Integrations → Endpoints**.
 2. The page shows the MCP endpoint URL and the REST API base URL, each in its own read-only field.
 
 ### Step 2 — Copy an endpoint

@@ -21,6 +21,20 @@ test('pages: every page of the menu opens, and only after signing in', function 
     }
 });
 
+test('pages: the integrations are for administrators, on the home page too', function (TestApp $app) {
+    foreach (array('admin1' => true, 'oper1' => false) as $user => $admin) {
+        $visitor = $app->login($user);
+        foreach (array('endpoints', 'mcp-checker', 'tools') as $name) {
+            $refused = str_contains($visitor->get("index.php?dashboard=$name")->body, 'Dashboard not found');
+            same(!$admin, $refused, "$name for $user");
+        }
+        $home = $visitor->get('index.php?dashboard=home')->body;
+        same($admin, str_contains($home, '?dashboard=mcp-checker'), "the MCP checker on the home of $user");
+        same($admin, str_contains($home, '?dashboard=config'), "the configuration on the home of $user");
+        check(str_contains($home, '?dashboard=backup'), "no backup on the home of $user");
+    }
+});
+
 test('pages: the user manual, in both languages', function (TestApp $app) {
     foreach (array('it', 'en') as $lang) {
         $response = $app->visitor()->get("plugins/worktable/guide.php?lang=$lang");
