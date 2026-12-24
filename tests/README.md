@@ -9,7 +9,7 @@ php tests/run.php --plugin=../camila-php-framework-app-plugin-worktable
 ```
 
 It creates a throw-away application with this plugin installed and one sheet, `rubrica`: installations
-and their data are never touched. It needs PHP 8.3 with curl, sqlite3, pdo_sqlite and zip.
+and their data are never touched. It needs PHP 8.3 or 8.4 with curl, sqlite3, pdo_sqlite and zip.
 
 ## Browser tests
 
