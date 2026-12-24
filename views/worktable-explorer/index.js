@@ -490,8 +490,8 @@ export async function WorktableExplorer({ state, client, html, render, root }) {
               <tr style="background:#e8f5e9">
                 ${columns.map(c => html`
                   <td>
-                    ${c === "id"
-                      ? html`<span class="has-text-grey is-italic">auto</span>`
+                    ${READONLY_COLS.includes(c)
+                      ? html`<span class="has-text-grey is-italic">${c === "id" ? "auto" : "—"}</span>`
                       : html`<input
                           class="input is-small"
                           type="text"
