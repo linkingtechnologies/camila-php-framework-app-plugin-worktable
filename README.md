@@ -31,6 +31,6 @@ Languages: English and Italian.
 ## Documentation
 
 * Users: the **Manual** button of the Help tab (`docs/`, `views/*/guide.*.md`).
-* Developers: [AGENTS.md](AGENTS.md) and `specs/`.
+* Developers: [AGENTS.md](AGENTS.md), `specs/` and the [tests](tests/README.md).
 * Writing your own plugin:
   [plugin SPA guidelines](https://github.com/linkingtechnologies/camila-php-framework/blob/master/camila/specs/framework/plugin-spa-guidelines.md).
