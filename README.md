@@ -12,7 +12,8 @@ application, and the reference for writing plugins.
 
 Other plugins, such as [segreteria-campo](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-segreteria-campo)
 and [preaccreditamenti](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-preaccreditamenti),
-link its pages: install it together with them.
+link its pages: install it together with them. They can also mount its parameters page, to edit their own
+settings (`specs/params/`); it needs a framework with `GET /params`, later than 2026-12-28.
 
 ## Install
 

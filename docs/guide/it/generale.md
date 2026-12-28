@@ -16,6 +16,8 @@ Ogni tab del plugin è una pagina con la sua guida:
 - [Info server](guide:server-info): gli indirizzi per collegare altri dispositivi e lo stato del computer;
 - [Configurazione](guide:config): rinominare la cartella dati con un nome non indovinabile.
 
+C'è poi la pagina dei [Parametri](guide:params), che non sta in questi tab: la aprono dal proprio menu i plugin che la usano.
+
 L'ultimo tab, *Aiuto*, apre questo manuale.
 
 ## Come leggere le guide {#reading}

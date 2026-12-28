@@ -48,6 +48,7 @@ The PHP mount of each page lives in its `dashboard-<id>.inc.php`: there is no se
 | Integrations (admin) | `tools` | `views/tools/` | `specs/tools/` |
 | System | `server-info` | `views/server-info/` | `specs/server-info/` |
 | System | `config` (admin) | `views/config/` | `specs/config/` |
+| none: mounted by other plugins | `params` | `views/params/` | `specs/params/` |
 | Help | `help` | PHP page with the **Manual** button | — |
 
 A page is added both to `conf/menu.xml` and to `nav.inc.php`.
