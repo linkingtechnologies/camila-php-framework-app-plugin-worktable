@@ -716,6 +716,8 @@ return [
             'stubPresent' => is_file($st['stubFile']),
             'dbInside'    => in_array('sqlite_inside', $pre['warnings'], true),
             'dbDriver'    => wt_db_driver(),
+            // The page offers the nginx deny rule only when nginx is what runs PHP.
+            'isNginx'     => stripos($_SERVER['SERVER_SOFTWARE'] ?? '', 'nginx') !== false,
             // Relative path the browser should probe to see whether the data
             // directory is served over HTTP; '' when nothing suitable exists.
             'probeFile'   => wt_vardir_probe_file($st['currentPath']),

@@ -415,6 +415,10 @@ function NginxStatus() {
 // "Data directory over HTTP" in that table is the row this section explains and
 // fixes. Only the rotation's confirmation and its warnings come before it.
 function NginxSection() {
+  // Another web server has no use for an nginx rule; the table row still
+  // reports whether the directory is being served.
+  if (!state.info?.isNginx) return "";
+
   // With the directory protected there is nothing to add: the explanation and the
   // rule stay folded. Folded while checking too, so that they do not flash.
   const isProtected = state.exposure === "protected";

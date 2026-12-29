@@ -174,7 +174,9 @@ so the stub path is stable across rotations: the first rotation creates
 The directory stays inside the document root and the web server keeps serving it;
 only its name becomes unguessable. The `.htaccess` already in the directory denies
 access but works only on Apache — nginx ignores it, which is why the database is
-downloadable today. The SPA therefore shows the nginx rule as *the* fix:
+downloadable today. When the server is nginx (`isNginx` in `GET /vardir`, from
+`SERVER_SOFTWARE`) the SPA therefore shows the nginx rule as *the* fix; on any other
+server the box is not drawn and only the table row reports the exposure:
 
 ```
 location ~ "/app/[^/]+/var(-[0-9a-f]{32})?/" {
