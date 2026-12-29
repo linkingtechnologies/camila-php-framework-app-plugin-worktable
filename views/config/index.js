@@ -1,4 +1,4 @@
-// views/config/index.js — plugin configuration: rotate CAMILA_VAR_ROOTDIR
+// views/config/index.js — security page: rotate CAMILA_VAR_ROOTDIR
 // handed over by app-boot.js when the view is mounted
 let html, render, root, client;
 

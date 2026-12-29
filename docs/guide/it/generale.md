@@ -14,7 +14,7 @@ Ogni tab del plugin è una pagina con la sua guida:
 - [Importa esempi](guide:import-wizard): riempire le schede dati con dati di esempio;
 - [Backup](guide:backup): scaricare una copia delle schede dati e dell'applicazione;
 - [Info server](guide:server-info): gli indirizzi per collegare altri dispositivi e lo stato del computer;
-- [Configurazione](guide:config): rinominare la cartella dati con un nome non indovinabile.
+- [Sicurezza](guide:config): rinominare la cartella dati con un nome non indovinabile.
 
 C'è poi la pagina dei [Parametri](guide:params), che non sta in questi tab: la aprono dal proprio menu i plugin che la usano.
 

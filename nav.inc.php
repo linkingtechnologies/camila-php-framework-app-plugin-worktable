@@ -1,6 +1,7 @@
 <?php
 // The sections of the plugin. Each one is a tab of conf/menu.xml (same pages, same
 // restriction to administrators: keep the two in step) and a card of the home page.
+// Other plugins list these pages through wt_sections() too: keep the shape of its result.
 
 defined('CAMILA_APPLICATION_NAME') or die('No direct script access.');
 

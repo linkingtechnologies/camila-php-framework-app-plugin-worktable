@@ -2,7 +2,7 @@
 /**
  * rotate_vardir.php — rename the instance data directory from the command line.
  *
- * Same operation as the plugin's Configuration tab, but without a running web
+ * Same operation as the plugin's Security page, but without a running web
  * server: the tab has to do the rename from inside a request that is itself
  * holding the SQLite database open, which on Windows makes rename() fail. Stop
  * the web server and run this instead.
@@ -14,11 +14,11 @@
  *   php rotate_vardir.php --log=FILE    write the outcome to FILE as JSON
  *   php rotate_vardir.php --lang=it     message language (default: en)
  *   php rotate_vardir.php --target=NAME use this exact new name instead of a fresh
- *                                       GUID (the Configuration tab passes the name
+ *                                       GUID (the Security page passes the name
  *                                       it showed the operator, so the plan it
  *                                       confirmed is the plan that runs)
  *
- * --wait exists so the Configuration tab can avoid a restart altogether: it spawns
+ * --wait exists so the Security page can avoid a restart altogether: it spawns
  * this script detached, the request that spawned it ends and releases the database,
  * and the retry loop wins the moment the file is free. --wait implies --yes.
  *

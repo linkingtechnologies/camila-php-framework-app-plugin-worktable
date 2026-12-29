@@ -2,7 +2,7 @@
 
 ## System context
 
-SPA of the **worktable** plugin (tab "Configuration", dashboard id `config`). Operates on `CAMILA_VAR_ROOTDIR` — the directory holding the SQLite database, uploaded files, logs, templates and generated worktable configuration — not on any WorkTable table.
+SPA of the **worktable** plugin (tab "Security", dashboard id `config`). Operates on `CAMILA_VAR_ROOTDIR` — the directory holding the SQLite database, uploaded files, logs, templates and generated worktable configuration — not on any WorkTable table.
 
 ## Goal
 
@@ -40,9 +40,9 @@ CAMILA WorkTable administrator.
 
 ## Main Success Scenario
 
-### Step 1 — Open the Configuration page
+### Step 1 — Open the Security page
 
-1. Administrator opens **System → Configuration**.
+1. Administrator opens **System → Security**.
 2. The page shows the current directory name, whether that name already carries a GUID, whether a compatibility stub is present, and the outcome of the most recent background rotation if there was one.
 3. The page probes, from the browser and without a session, whether the data directory is served over HTTP, and reports the answer together with the file it asked for and the database in use. The file to probe is chosen server-side, because an instance backed by MySQL or PostgreSQL has no database file in that directory; when nothing static is available the page says the check could not be made rather than implying safety.
 4. The page lists the preflight checks with a pass or fail mark for each.

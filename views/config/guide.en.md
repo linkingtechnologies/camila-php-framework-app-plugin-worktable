@@ -1,4 +1,4 @@
-# Configuration {#top}
+# Security {#top}
 
 The page for the *instance data directory*: the folder that holds the database, the uploaded files, the logs and the generated configuration. By default it sits at a path anyone can guess (`var`). The page renames it to an unguessable name (`var-` followed by 32 letters and digits) and leaves a one-line *stub* at the old path, so no other file has to be changed.
 

@@ -1,4 +1,4 @@
-# Configurazione {#top}
+# Sicurezza {#top}
 
 La pagina per la *cartella dati dell'istanza*: la cartella che contiene il database, i file caricati, i log e la configurazione generata. Di base sta in un percorso che chiunque può indovinare (`var`). La pagina la rinomina con un nome non indovinabile (`var-` seguito da 32 lettere e cifre) e lascia al vecchio percorso uno *stub* di una riga, così non serve modificare nessun altro file.
 

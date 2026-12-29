@@ -75,7 +75,7 @@ Other plugins link `import-wizard` and `worktable-explorer` with `?dashboard=wor
   hold plain text passwords and must stay **outside** the web root; `.gitignore` does not cover `.env*`.
   The files shipped in `tools/` are public, so the Tools page links them with relative URLs.
 * **The data directory.** The server must deny `var/`: with nginx the shipped `.htaccess` does nothing. The
-  Configuration page can rename the directory, which only hides it; it also shows the deny rule. The
+  Security page can rename the directory, which only hides it; it also shows the deny rule. The
   framework can run on MySQL or PostgreSQL, where there is no `camila.db`: a check must look for something
   that exists and say "cannot tell" otherwise.
 * **Windows and Linux.** Renaming a directory with an open file fails on Windows only. `avvia_server.bat`

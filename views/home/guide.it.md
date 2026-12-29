@@ -19,7 +19,7 @@ Solo per gli amministratori.
 ## Sistema {#system}
 
 - [Info server](guide:server-info): gli indirizzi da cui aprire l'applicazione;
-- [Configurazione](guide:config): cambiare il nome della cartella dati (solo amministratori).
+- [Sicurezza](guide:config): cambiare il nome della cartella dati (solo amministratori).
 
 ## Aiuto {#help}
 

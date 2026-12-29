@@ -14,7 +14,7 @@ Each tab of the plugin is a page with its own guide:
 - [Import examples](guide:import-wizard): fill the data sheets with example data;
 - [Backup](guide:backup): download a copy of the data sheets and of the application;
 - [Server info](guide:server-info): addresses for connecting other devices and the state of the computer;
-- [Configuration](guide:config): rename the data directory to an unguessable name.
+- [Security](guide:config): rename the data directory to an unguessable name.
 
 There is also the [Parameters](guide:params) page, which is in none of these tabs: the plugins that use it open it from their own menu.
 

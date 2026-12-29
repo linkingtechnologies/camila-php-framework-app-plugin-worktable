@@ -852,7 +852,7 @@ return [
 "
               . "// directory next to this one. Written by the worktable plugin's
 "
-              . "// Configuration tab; see specs/config/.
+              . "// Security page; see specs/config/.
 "
               . "require(__DIR__ . '/../" . $targetName . "/config.php');
 ";

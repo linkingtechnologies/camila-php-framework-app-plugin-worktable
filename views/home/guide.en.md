@@ -19,7 +19,7 @@ For administrators only.
 ## System {#system}
 
 - [Server info](guide:server-info): the addresses to open the application from;
-- [Configuration](guide:config): change the name of the data directory (administrators only).
+- [Security](guide:config): change the name of the data directory (administrators only).
 
 ## Help {#help}
 

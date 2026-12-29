@@ -1,5 +1,5 @@
 <?php
-// Configuration dashboard — worktable plugin
+// Security dashboard — worktable plugin (id "config": the data directory)
 // Rotates CAMILA_VAR_ROOTDIR: renames it to "<base>-<guid>" and leaves a one-line
 // stub at the old path. Admin only — the endpoints enforce it server-side.
 

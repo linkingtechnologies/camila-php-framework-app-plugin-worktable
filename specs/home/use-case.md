@@ -30,4 +30,4 @@ CAMILA WorkTable administrator / developer.
 
 ## Extensions
 
-- 2a. The user is not an administrator: no Integrations card, and no "Import examples" or "Configuration" button.
+- 2a. The user is not an administrator: no Integrations card, and no "Import examples" or "Security" button.

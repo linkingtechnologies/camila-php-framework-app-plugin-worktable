@@ -1,4 +1,4 @@
-# Configuration — design
+# Security — design
 
 ## Structure
 
