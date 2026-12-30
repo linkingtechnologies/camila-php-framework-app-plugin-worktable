@@ -35,17 +35,26 @@ async function run(user, script) {
     page.on('dialog', (dialog) => dialog.accept());
 
     // Waits for the requests still running. waitForLoadState('networkidle') only speaks of
-    // page loads, not of what a click started.
+    // page loads, not of what a click started. A page that chains calls has none running
+    // between one and the next, so a moment without new ones is waited for too.
     const running = new Set();
-    page.on('request', (request) => running.add(request));
-    page.on('requestfinished', (request) => running.delete(request));
-    page.on('requestfailed', (request) => running.delete(request));
+    let changed = 0;
+    const done = (request) => {
+      running.delete(request);
+      changed = Date.now();
+    };
+    page.on('request', (request) => {
+      running.add(request);
+      changed = Date.now();
+    });
+    page.on('requestfinished', done);
+    page.on('requestfailed', done);
     const settled = async () => {
       const end = Date.now() + 30000;
       do {
         if (Date.now() > end) throw new Error('requests still running after 30 seconds');
         await page.waitForTimeout(250);
-      } while (running.size);
+      } while (running.size || Date.now() - changed < 500);
     };
 
     await page.goto(input.base + 'index.php');
