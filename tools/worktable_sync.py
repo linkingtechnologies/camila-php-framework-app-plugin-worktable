@@ -14,6 +14,7 @@ but not in source are left untouched.
 import os
 import sys
 
+import requests
 from dotenv import load_dotenv
 from worktable_client import WorkTableClient
 
@@ -146,10 +147,11 @@ def clone_table(src, dst, table):
         return str(r.get("id") or "").strip()
 
     def _build_dest_record(r):
-        """Map source fields to destination: source id→uuid, source id2→id."""
+        """A source with UUIDs answers id = the UUID and id2 = the numeric key: put them
+        back in their columns. Without UUIDs the record goes as it is, with its id."""
         rec = dict(r)
-        rec["uuid"] = rec.pop("id", "")
         if "id2" in rec:
+            rec["uuid"] = rec.pop("id", "")
             rec["id"] = rec.pop("id2")
         return rec
 
@@ -206,46 +208,90 @@ def clone_table(src, dst, table):
 
 
 # ------------------------------------------------------------------
-# Template sync
+# Parameter sync
 # ------------------------------------------------------------------
 
-def sync_templates(src, dst, langs=None):
-    """Sync templates from source to destination.
+def _error_message(e):
+    """The reason the server gave for refusing a request."""
+    resp = e.response
+    try:
+        message = resp.json().get("message")
+    except Exception:
+        message = None
+    return f"{resp.status_code} {message or resp.text[:200]}"
+
+
+def _read_params(client, lang, side):
+    """Return (lang, params) for one instance, or None if it cannot be read."""
+    try:
+        resp = client.params_list(lang=lang)
+    except requests.HTTPError as e:
+        print(f"  [ERROR] {side}: cannot read the parameters: {_error_message(e)}")
+        return None
+    if not isinstance(resp, dict) or "params" not in resp:
+        print(f"  [ERROR] {side}: no /params in the answer. Is the framework up to date?")
+        return None
+    return resp.get("lang") or lang, resp["params"]
+
+
+def sync_params(src, dst, langs=None):
+    """Sync the application parameters from source to destination.
 
     langs: list of language codes to sync, e.g. ['it', 'en'].
-           Pass [None] (default) to sync only the default language.
+           Pass [None] (default) to sync only the source's default language.
+
+    A refused value does not stop the others. An empty source value never
+    replaces a destination value: the API does not tell an emptied parameter
+    from one the source never saved.
     """
-    if langs is None:
-        langs = [None]
+    created = updated = skipped = failed = 0
+    kept = []
 
-    total_created, total_updated, total_skipped = 0, 0, 0
+    for lang in langs or [None]:
+        print(f"\n  Parameters (lang={lang or 'default'})...")
+        source = _read_params(src, lang, "source")
+        if source is None:
+            failed += 1
+            continue
+        lang, src_params = source
+        dest = _read_params(dst, lang, "destination")
+        if dest is None:
+            failed += 1
+            continue
+        dst_values = {p["name"]: p.get("value") or "" for p in dest[1]}
+        print(f"  Source: {len(src_params)} parameters.")
 
-    for lang in langs:
-        label = lang or "default"
-        print(f"\n  Templates (lang={label})...")
-        resp = src.templates_list(lang=lang)
-        src_templates = resp.get("templates", [])
-        print(f"  Source: {len(src_templates)} templates.")
+        for param in src_params:
+            name  = param["name"]
+            value = param.get("value") or ""
+            current = dst_values.get(name)
 
-        for tmpl in src_templates:
-            name      = tmpl.get("name", "")
-            value     = tmpl.get("value", "")
-            tmpl_lang = tmpl.get("lang") or lang
+            if current == value:
+                skipped += 1
+                continue
+            if value == "":
+                if current:
+                    kept.append(f"{name} ({lang})")
+                skipped += 1
+                continue
 
-            dst_resp = dst.template_get(name, lang=tmpl_lang)
-            if dst_resp.get("error"):
-                dst.template_put(name, value, lang=tmpl_lang)
+            try:
+                dst.param_put(name, value, lang=lang)
+            except requests.HTTPError as e:
+                print(f"    ! {name}: {_error_message(e)}")
+                failed += 1
+                continue
+            if current is None:
                 print(f"    + {name}")
-                total_created += 1
-            elif dst_resp.get("value") != value:
-                dst.template_put(name, value, lang=tmpl_lang)
-                print(f"    ~ {name}")
-                total_updated += 1
+                created += 1
             else:
-                total_skipped += 1
+                print(f"    ~ {name}")
+                updated += 1
 
-    print(f"\n  Templates: created={total_created}, updated={total_updated}, unchanged={total_skipped}")
-    return total_created, total_updated, total_skipped
+    if kept:
+        print(f"\n  Empty in the source, left as they are in the destination: {', '.join(kept)}")
+    print(f"\n  Parameters: created={created}, updated={updated}, unchanged={skipped}, failed={failed}")
+    return created, updated, skipped, failed
 
 
 # ------------------------------------------------------------------
@@ -261,14 +307,14 @@ def cmd_clone_table(debug=False):
     clone_table(src, dst, table)
 
 
-def cmd_sync_templates(debug=False):
+def cmd_sync_params(debug=False):
     src = make_source(debug)
     dst = make_dest(debug)
     print(f"Source: {os.environ['WORKTABLE_BASE_URL']}")
     print(f"Dest:   {os.environ['WORKTABLE_DEST_URL']}")
     raw = input("Languages to sync (comma-separated, e.g. 'it,en'; leave blank for default): ").strip()
     langs = [l.strip() for l in raw.split(",") if l.strip()] if raw else [None]
-    sync_templates(src, dst, langs=langs)
+    sync_params(src, dst, langs=langs)
 
 
 def cmd_clone_all(debug=False):
@@ -318,7 +364,7 @@ print(f"  Dest:   {os.environ.get('WORKTABLE_DEST_URL', '(not set)')}")
 print()
 print("  1. Clone a single table")
 print("  2. Clone all visible tables")
-print("  3. Sync templates")
+print("  3. Sync parameters")
 print()
 
 while True:
@@ -335,4 +381,4 @@ if cmd == 1:
 elif cmd == 2:
     cmd_clone_all(debug=DEBUG)
 elif cmd == 3:
-    cmd_sync_templates(debug=DEBUG)
+    cmd_sync_params(debug=DEBUG)

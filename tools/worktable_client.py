@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 import requests
 
 
@@ -261,6 +263,20 @@ class WorkTableClient:
         """PUT /templates/{name} with body {value: ...}. lang as query param."""
         query = {"lang": lang} if lang else None
         return self.call("PUT", f"/templates/{name}", body={"value": value}, query=query)
+
+    # ------------------------------------------------------------------
+    # Parameters
+    # ------------------------------------------------------------------
+
+    def params_list(self, lang=None, context=None):
+        """GET /params → {lang, params: [{name, label, type, value, writable, ...}, ...]}"""
+        query = {k: v for k, v in (("lang", lang), ("context", context)) if v}
+        return self.call("GET", "/params", query=query or None)
+
+    def param_put(self, name, value, lang=None, context=None):
+        """PUT /params/{name} with body {value: ...}."""
+        query = {k: v for k, v in (("lang", lang), ("context", context)) if v}
+        return self.call("PUT", f"/params/{quote(name, safe='')}", body={"value": value}, query=query or None)
 
     def call(self, method, path, body=None, query=None):
         """Chiamata generica a qualsiasi endpoint custom (autenticazione inclusa).

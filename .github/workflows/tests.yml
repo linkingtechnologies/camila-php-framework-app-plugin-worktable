@@ -44,6 +44,12 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: worktable/tests/browser
 
+      # for the tests of the Python scripts of the Tools page
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install requests python-dotenv
+
       # the runner's own MySQL, in utf8mb3 as older installations are
       - if: matrix.database == 'mysql'
         run: |

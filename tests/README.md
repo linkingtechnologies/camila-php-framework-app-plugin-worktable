@@ -40,8 +40,14 @@ failure. The browser reaches the test server only.
 endpoint open to every user goes in the list of `cases/api.php`. A fixed bug deserves a test that
 fails without the fix.
 
+## Python scripts
+
+`cases/tools.php` runs `tools/worktable_client.py` and `tools/worktable_sync.py` against real test
+applications (the copy needs a second one). They need Python with `requests` and `python-dotenv`;
+without them they are not run, and in CI that is a failure.
+
 ## Not covered
 
-The rename of the data folder itself and `tools/rotate_vardir.php`; the scripts of the Tools page; the
+The rename of the data folder itself and `tools/rotate_vardir.php`; `tools/worktable_sync.py` with UUIDs; the
 calls of the single MCP tools and the OAuth sign-in; the camera and the crop of a picture; the English
 interface; MySQL and GrugletDB.
